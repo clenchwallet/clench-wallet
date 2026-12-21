@@ -26,7 +26,7 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "net.clench.wallet"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "net.clench.wallet"
