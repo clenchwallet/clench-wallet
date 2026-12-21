@@ -104,8 +104,12 @@ class SendViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState = _uiState.asStateFlow()
+    private var draftRevision = 0L
+    private var psbtRequestId = 0L
+    private var activeBroadcast: Any? = null
 
     private inline fun updateDraft(crossinline transform: (UiState) -> UiState) {
+        draftRevision++
         _uiState.update { state ->
             transform(state).copy(
                 txHex = null,
@@ -123,8 +127,11 @@ class SendViewModel @Inject constructor(
         preselectedUtxoVout: Int? = null,
         preselectedOutpoints: List<String> = emptyList()
     ) {
+        draftRevision++
+        psbtRequestId++
         _uiState.update { it.copy(
             walletId = walletId,
+            isLoading = false,
             biometricForSendEnabled = settingsManager.isBiometricForSendEnabled()
         ) }
         viewModelScope.launch {
@@ -754,14 +761,19 @@ class SendViewModel @Inject constructor(
      * Validates inputs the same way as buildTx, but produces a PSBT instead of signing.
      */
     fun createPsbt(onPsbtReady: (psbtBase64: String) -> Unit) {
+        if (_uiState.value.isLoading) return
         if (!validatePsbtInputs()) return
 
         val state = _uiState.value
         val isBatch = state.recipients.size > 1
         val feeRate = state.feeRate.toFloatOrNull() ?: return
+        val revision = draftRevision
+        val fingerprint = proposalFingerprint(state)
+        val request = ++psbtRequestId
+        // Reserve synchronously: two UI callbacks must not queue two operations.
+        _uiState.update { it.copy(isLoading = true, error = null) }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
             try {
                 val psbtBase64 = if (isBatch) {
                     val recipients = state.recipients.map { r ->
@@ -788,9 +800,16 @@ class SendViewModel @Inject constructor(
                         selectedOutpoints = state.selectedUtxoOutpoints
                     )
                 }
+                if (request != psbtRequestId) return@launch
+                if (revision != draftRevision || fingerprint != proposalFingerprint(_uiState.value)) {
+                    _uiState.update { it.copy(error = "Transaction details changed. Review the updated draft and try again.") }
+                    return@launch
+                }
                 _uiState.update { it.copy(isLoading = false) }
                 onPsbtReady(psbtBase64)
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                if (request != psbtRequestId) return@launch
                 if (net.clench.wallet.BuildConfig.DEBUG) android.util.Log.w("SendVM", "createPsbt failed: ${e.javaClass.simpleName}: ${e.message}", e)
                 _uiState.update {
                     it.copy(
@@ -798,11 +817,14 @@ class SendViewModel @Inject constructor(
                         error = "Could not create the unsigned transaction. Check the recipient, amount, fee rate, and selected UTXO, then try again."
                     )
                 }
+            } finally {
+                if (request == psbtRequestId) _uiState.update { it.copy(isLoading = false) }
             }
         }
     }
 
     fun broadcast(onSuccess: (walletId: String) -> Unit) {
+        if (activeBroadcast != null || _uiState.value.isLoading) return
         val state = _uiState.value
         val txHex = state.txHex ?: return
         if (state.proposalFingerprint == null || proposalFingerprint(state) != state.proposalFingerprint) {
@@ -813,11 +835,16 @@ class SendViewModel @Inject constructor(
             _uiState.update { it.copy(error = "Confirm that you understand the unusually high fee before broadcasting") }
             return
         }
+        val revision = draftRevision
+        val request = ++psbtRequestId
+        val operation = Any()
+        activeBroadcast = operation
+        _uiState.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
             try {
+                if (revision != draftRevision) return@launch
                 val config = settingsManager.loadElectrumConfig()
-                val txid = bitcoinRepository.broadcastTransaction(config, txHex)
+                val txid = bitcoinRepository.broadcastTransaction(config, txHex, state.walletId)
                 if (net.clench.wallet.BuildConfig.DEBUG) android.util.Log.d("SendVM", "Broadcast success: txid=$txid")
                 // Save labels — batch mode: combine all recipient labels; single mode: use label field
                 val isBatch = state.recipients.size > 1
@@ -845,15 +872,23 @@ class SendViewModel @Inject constructor(
                 if (!isBatch && state.savePayeeAfterSend && state.toAddress.isNotBlank()) {
                     savePayeeAfterBroadcast(state)
                 }
-                _uiState.update { it.copy(
-                    isLoading = false,
-                    broadcastSuccess = true,
-                    broadcastTxid = txid
-                ) }
+                if (revision == draftRevision && request == psbtRequestId) {
+                    _uiState.update { it.copy(
+                        isLoading = false,
+                        broadcastSuccess = true,
+                        broadcastTxid = txid
+                    ) }
+                }
                 // Trigger a sync in background so HomeScreen shows updated balance
                 try { bitcoinRepository.syncWallet(state.walletId, config) } catch (_: Exception) {}
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, error = e.message) }
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                if (revision == draftRevision && request == psbtRequestId) {
+                    _uiState.update { it.copy(error = e.message) }
+                }
+            } finally {
+                if (activeBroadcast === operation) activeBroadcast = null
+                if (request == psbtRequestId) _uiState.update { it.copy(isLoading = false) }
             }
         }
     }
