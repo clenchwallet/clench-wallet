@@ -106,14 +106,14 @@ class SqlCipher415WriterTest {
 }
 
 @RunWith(AndroidJUnit4::class)
-class SqlCipher417ReaderTest {
+class SqlCipher422ReaderTest {
     @Test fun recoverOldWalAndRejectWrongKeyAndCorruption() {
         Fixture.guard()
         assertEquals("4.15.0\n", File(Fixture.snapshot, "writer-version").readText())
         // First open the original writer database directly after install -r,
         // before restoring the separate crash-style snapshot below.
         val upgraded = Fixture.open()
-        try { Fixture.version(upgraded, "4.17.0"); Fixture.assertRows(upgraded) }
+        try { Fixture.version(upgraded, "4.22.0"); Fixture.assertRows(upgraded) }
         finally { upgraded.close() }
         val mainBytes = Fixture.bytes(File(Fixture.snapshot, "database"))
         val walBytes = Fixture.bytes(File(Fixture.snapshot, "wal"))
@@ -145,24 +145,24 @@ class SqlCipher417ReaderTest {
 
         val db = Fixture.open()
         try {
-            Fixture.version(db, "4.17.0")
+            Fixture.version(db, "4.22.0")
             db.openHelper.writableDatabase.query("SELECT sqlite_version()").use {
-                assertTrue(it.moveToFirst()); assertEquals("3.53.3", it.getString(0))
+                assertTrue(it.moveToFirst()); assertEquals("3.55.0", it.getString(0))
             }
             Fixture.assertRows(db) // Room also validates the old schema identity.
             Fixture.checkpoint(db)
         } finally { db.close() }
-        File(Fixture.snapshot, "reader-version").writeText("4.17.0\n")
+        File(Fixture.snapshot, "reader-version").writeText("4.22.0\n")
     }
 }
 
 @RunWith(AndroidJUnit4::class)
-class SqlCipher417ReopenTest {
+class SqlCipher422ReopenTest {
     @Test fun reopenAfterCandidateCheckpointInNewProcess() {
         Fixture.guard()
-        assertEquals("4.17.0\n", File(Fixture.snapshot, "reader-version").readText())
+        assertEquals("4.22.0\n", File(Fixture.snapshot, "reader-version").readText())
         val db = Fixture.open()
-        try { Fixture.version(db, "4.17.0"); Fixture.assertRows(db) }
+        try { Fixture.version(db, "4.22.0"); Fixture.assertRows(db) }
         finally { db.close() }
     }
 }

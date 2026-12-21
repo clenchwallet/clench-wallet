@@ -3,7 +3,7 @@
 Status: native inventory and Rust applicability controls implemented; remaining
 vendor provenance/C-coverage limits are explicit. **Not a native vulnerability clearance**.
 
-Latest follow-up (2026-09-16): BDK's three JNI libraries are source-rebuilt under
+Historical follow-up (2026-09-16): BDK's three JNI libraries are source-rebuilt under
 the local `3.0.0-clench.1` coordinate with Rustls 0.23.45 and anyhow 1.0.103,
 plus required compatible transitive updates. The actual replacement AAR and
 JNI bytes are pinned, with original Kotlin bindings preserved. See
@@ -74,12 +74,9 @@ explicit incomplete review status:
   198 registry candidates plus the local BDK root, including build/dev/conditional
   entries; this is not a claim that all are shipped. Rustls and anyhow are
   patched; legacy Esplora dispositions and native C coverage limits remain.
-- SQLCipher Android 4.17.0 candidate: sqlcipher JNI. Archive hashes and vendor
-  source associations are recorded. The Android tag points to older SQLCipher
-  source than the separate SQLCipher release tag and binary version strings;
-  the discrepancy is explicit, not treated as reproducibility. Cross-version
-  database validation passed on the disposable hosted emulator; remaining native
-  advisory and source-correspondence review are required.
+- SQLCipher Android 4.22.0 candidate: the AAR and four JNI payloads are
+  pinned. Version and source associations are described below. The previous
+  4.17.0 migration and advisory evidence does not transfer to this update.
 
 Source-tag association is not independent binary reproducibility. Do not call
 an upstream advisory exploitable from Clench without checking affected version,
@@ -113,7 +110,21 @@ Four workflow mutation tests reject removing, skipping, ignoring or masking the
 live gate. This is a supplement to the Maven SBOM, not a claim of complete C
 coverage or a change to the thirteen public release assets. No release was run.
 
-## SQLCipher update disposition and acceptance plan
+## SQLCipher 4.22.0 candidate
+
+The [Android tag](https://github.com/sqlcipher/sqlcipher-android/tree/3645fc3dd799365fffa611a16132887f479a0631)
+pins the [4.22.0 core commit](https://github.com/sqlcipher/sqlcipher/blob/9c847bda1c2a24f1fdec634399529253163766fc/VERSION)
+(SQLite 3.55.0). All four JNI libraries contain both version strings. The AAR
+requires compileSdk 36. SQLCipher brings AndroidX SQLite 2.7.0 at runtime;
+the direct compile selection remains unchanged. This identifies the published
+files, not a reproducible source-to-binary build or an advisory clearance.
+
+Require fresh Android results for the 4.15.0 writer and 4.22.0 reader using the
+[upgrade fixture](../../scripts/verification/sqlcipher-upgrade/README.md).
+Do not reuse the 4.17.0 run or its source-specific review. The existing
+migration and native review acceptance criteria still apply.
+
+## Historical SQLCipher 4.17.0 disposition and acceptance plan
 
 The [4.17.0 vendor notes](https://www.zetetic.net/blog/2026/07/08/sqlcipher-4.17.0-release/)
 identify SQLite 3.53.3 FTS5 fixes and LibTomCrypt provider CSPRNG/error-handling
@@ -143,7 +154,7 @@ Current same-version tests are not proof of a cross-version upgrade. If a
 candidate requires compileSdk 37, that must be an explicit compatible SDK
 migration, not an unchecked Dependabot merge or a verification exception.
 
-### Candidate evidence and source discrepancy
+### Historical 4.17.0 evidence and source discrepancy
 
 The 4.17 AAR, POM and module hashes matched Maven Central published SHA-256
 sidecars. The AAR declares minCompileSdk 1 and the module requires the already

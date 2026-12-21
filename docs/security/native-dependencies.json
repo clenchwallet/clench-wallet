@@ -346,66 +346,56 @@
       }
     },
     {
-      "artifact": "sqlcipher-android-4.17.0.aar",
-      "artifact_sha256": "44fc40c33d1de597c8339072a71fa0ff20e12d01ab352d6abe4ad5df668ead94",
+      "artifact": "sqlcipher-android-4.22.0.aar",
+      "artifact_sha256": "a3e7a7b853436fb00114b27e3e61724b1fe8dc67a03cdc24f62047d235839615",
       "native_payloads": [
         {
-          "bytes": 2100040,
+          "bytes": 2146960,
           "path": "jni/arm64-v8a/libsqlcipher.so",
-          "sha256": "bc018e5d323751c91aec7fca6189d9760060ac0b3f1044dca4c3cf4894310ed0"
+          "sha256": "1d79ced3c3feeafb7d4b296d8e235fcdc481a1699f100fe297d2108dafdce64c"
         },
         {
-          "bytes": 1046404,
+          "bytes": 1076660,
           "path": "jni/armeabi-v7a/libsqlcipher.so",
-          "sha256": "4dd9ec2a839f36517c2d33252655508208ee96656e2567a44b9ff3be0ceb4c98"
+          "sha256": "5d62ec033f2c3c9284abaecacb4a008273840e727e7d522749869b4666082994"
         },
         {
-          "bytes": 2244588,
+          "bytes": 2297444,
           "path": "jni/x86/libsqlcipher.so",
-          "sha256": "f9123664d6f1ec8f31478baa60b30f15ea78bda909d80380dad9e6f44dc859e2"
+          "sha256": "e40cbd974ba2ea0e89e23b725cade757a3e51d5ae0d2ca4624d9f5737391846e"
         },
         {
-          "bytes": 2231416,
+          "bytes": 2284376,
           "path": "jni/x86_64/libsqlcipher.so",
-          "sha256": "337ab86baae3d7b37d6f784773dc6cf036a6406f2b191a35c25b4493feddc9e2"
+          "sha256": "3c9fc231584f0992837602779826a069d55c688f8437d1b3808b38f7eeac2802"
         }
       ],
-      "owner_purl": "pkg:maven/net.zetetic/sqlcipher-android@4.17.0",
+      "owner_purl": "pkg:maven/net.zetetic/sqlcipher-android@4.22.0",
       "source_dependency_assurance": "NOT_REVIEWED",
       "source_review": {
-        "advisory_disposition": "Vendor 4.17 notes report SQLite FTS and provider CSPRNG/error fixes. Not an independent proof of all fixes or complete native advisory clearance; see native-assurance.md.",
-        "binary_source_correspondence": "NOT_ESTABLISHED: Android v4.17.0 tag pins a SQLCipher 4.16-era submodule, while separate SQLCipher v4.17.0 source and binary strings associate with SQLite 3.53.3. Vendor build manifest required to reconcile; no independent binary reproduction.",
-        "c_advisory_review": "native-c-review.md",
+        "advisory_disposition": "NOT_REVIEWED for 4.22.0. Prior version-specific review must not be treated as clearance for this artifact.",
+        "binary_source_correspondence": "NOT_ESTABLISHED: the Android tag points to the 4.22.0 core release commit. Matching version strings do not establish the AAR build inputs or reproduce the binary.",
+        "c_advisory_review": "native-c-review.md (historical only)",
         "embedded_version_evidence": {
-          "android_tag_sqlcipher_gitlink_VERSION": "3.53.1",
-          "binary_strings": "Verified AAR x86_64 and armeabi-v7a include 3.53.3 and 4.17.0; ARM64/x86 include 4.17.0. String absence is not version proof. Hosted API 35 x86_64 runtime asserted SQLite 3.53.3 and SQLCipher 4.17.0.",
-          "libtomcrypt_declared": "1.18.2",
-          "sqlcipher_417_release_tag_VERSION": "3.53.3"
+          "android_tag_sqlcipher_gitlink_VERSION": "3.55.0",
+          "binary_strings": "All four pinned Android JNI libraries contain 4.22.0 and 3.55.0. String evidence is not a runtime test."
         },
         "evidence": [
           {
-            "sha256": "a2db8e463932956e6373dd281c31b17291162b394449745b0d6e92bdc3bd284f",
-            "url": "https://raw.githubusercontent.com/sqlcipher/sqlcipher-android/ae57a61052d8c41ce35cd48319b2f6f20f4de6bf/sqlcipher/src/main/jni/Android.mk"
+            "sha256": "2b85e428c60a42c0855a70de3e1a95257067bd516d2e8afb40a4ec12ed810cec",
+            "url": "https://github.com/sqlcipher/sqlcipher-android/blob/3645fc3dd799365fffa611a16132887f479a0631/sqlcipher/build.gradle"
           },
           {
-            "sha256": "6161bb1a5e76e3e38ff93016aaeb2da0fa4e0f719cb637201636ee5833c13a7b",
-            "url": "https://raw.githubusercontent.com/sqlcipher/sqlcipher-android/ae57a61052d8c41ce35cd48319b2f6f20f4de6bf/sqlcipher/src/main/jni/sqlcipher/Android.mk"
+            "sha256": "a1da219d569e8bafd6ac90d39ab2c1cf9ee6599dcf7fce2c2f47770dd4a709e2",
+            "url": "https://github.com/sqlcipher/sqlcipher-android/blob/3645fc3dd799365fffa611a16132887f479a0631/build.gradle"
           },
           {
-            "sha256": "3a94f8822a99c2e401e894d8f5475a2e1b115d6b291f096cff3e2efa9edb2ecf",
-            "url": "https://raw.githubusercontent.com/sqlcipher/sqlcipher/e2a6040f2ae5cfff2b3e08eb3320007d93cdf3fc/VERSION"
+            "sha256": "4b41c04d112f6de215d9b8dba806a036b50d00b634370ba1e66e8ec12e49d127",
+            "url": "https://github.com/sqlcipher/sqlcipher-android/blob/3645fc3dd799365fffa611a16132887f479a0631/.gitmodules"
           },
           {
-            "sha256": "58b678f86816fefe9958e80e46ee6308edeef798af2700223ce1015c3ec64b3b",
-            "url": "https://raw.githubusercontent.com/sqlcipher/sqlcipher/e2a6040f2ae5cfff2b3e08eb3320007d93cdf3fc/src/crypto_libtomcrypt.c"
-          },
-          {
-            "sha256": "16b85a92c5f8032d8b687d336da5a0032dc8fa229e0134d3b0b3837137a31e64",
-            "url": "https://github.com/sqlcipher/sqlcipher/blob/810db22f575ee7cf94ea96a3e91622b5fcece3dc/VERSION"
-          },
-          {
-            "sha256": "7e53c3f50b984307fe5cd281c4e3647d9531c928b635b0711f725105e3814576",
-            "url": "https://github.com/sqlcipher/libtomcrypt/blob/476a9579ae94f32b9ea9e2747bfb04b302370259/src/headers/tomcrypt.h"
+            "sha256": "8466196bede65246c9aa49aa483c5ccf9736911e78d2f45d1d3646080a06999e",
+            "url": "https://github.com/sqlcipher/sqlcipher/blob/9c847bda1c2a24f1fdec634399529253163766fc/VERSION"
           }
         ],
         "gitlinks": [
@@ -414,33 +404,14 @@
             "repository": "https://github.com/sqlcipher/libtomcrypt"
           },
           {
-            "commit": "e2a6040f2ae5cfff2b3e08eb3320007d93cdf3fc",
+            "commit": "9c847bda1c2a24f1fdec634399529253163766fc",
             "repository": "https://github.com/sqlcipher/sqlcipher"
           }
         ],
-        "libtomcrypt_advisory_query": {
-          "checked_at": "2026-09-05T11:54:21.127528+00:00",
-          "ids": [],
-          "limitation": "No commit-query matches; incomplete C/fork coverage, not a clearance. Vendor provider changes and source mismatch are tracked separately.",
-          "query": {
-            "commit": "476a9579ae94f32b9ea9e2747bfb04b302370259"
-          },
-          "source": "https://api.osv.dev/v1/querybatch"
-        },
-        "remaining": "Reconcile stale Android gitlink against vendor build source; finish C/libtomcrypt advisory review and source-to-binary assurance. The pinned 4.15 writer/4.17 reader Android gate passed.",
-        "runtime_upgrade_evidence": {
-          "actual_cross_version_cases_passed": 3,
-          "additional_android_cases_passed": 19,
-          "consumer_version": "4.17.0",
-          "producer_version": "4.15.0",
-          "run_url": "https://github.com/clenchwallet/clench-wallet/actions/runs/33960440165",
-          "scope": "Disposable API 35 x86_64 emulator, synthetic Room/WAL data; not physical/OEM-wide evidence or native binary reproducibility.",
-          "source_commit": "b099db055a62f39d1c71b60ae1c1a949bf553242",
-          "sqlite_version_asserted": "3.53.3"
-        },
-        "separate_sqlcipher_release_commit": "810db22f575ee7cf94ea96a3e91622b5fcece3dc",
+        "remaining": "Review native sources and advisories, establish binary provenance and verify the encrypted 4.15.0 to 4.22.0 upgrade on Android. The previous 4.17.0 result does not cover this consumer.",
+        "separate_sqlcipher_release_commit": "9c847bda1c2a24f1fdec634399529253163766fc",
         "status": "PARTIAL",
-        "upstream_commit": "ae57a61052d8c41ce35cd48319b2f6f20f4de6bf"
+        "upstream_commit": "3645fc3dd799365fffa611a16132887f479a0631"
       }
     },
     {
@@ -723,7 +694,7 @@
     }
   ],
   "coverage": "native payload identity only; upstream source graph and advisory review required",
-  "lockfile_sha256": "02a67ba00e247febc7d800c2ca9e896bb2a382953db557329dcfadc3e788769c",
+  "lockfile_sha256": "439627aae5d09f9349cb32f531424524f2dd8994fb2fb4caed643041e309db8d",
   "schemaVersion": 1,
-  "verification_metadata_sha256": "6accfdffe88648a3e6bcb7a72e99925b0de79cf35ea5516290000322886210d0"
+  "verification_metadata_sha256": "966751e1db051ce387264d45d4a1b10e117c9560fe2112dba25f9b75a7a3cd25"
 }
