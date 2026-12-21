@@ -167,6 +167,19 @@ def verify_release_workflow(workflow: str) -> None:
     if native_gate.strip() != expected_native_gate.strip():
         raise SystemExit("Release must run the fail-closed native advisory gate before signing")
 
+    prepare_name = "Prepare pinned source-built BDK without signing credentials"
+    prepare_step = named_step_blocks(blocks["build_unsigned"]).get(prepare_name, "")
+    expected_prepare = """      - name: Prepare pinned source-built BDK without signing credentials
+        run: python3 -B scripts/native/prepare-bdk.py
+"""
+    if prepare_step.strip() != expected_prepare.strip():
+        raise SystemExit("Release must prepare the pinned native artifact before Gradle")
+    build_steps = named_step_names(blocks["build_unsigned"])
+    if build_steps.index(prepare_name) >= build_steps.index(
+        "Test, lint, and build without signing credentials"
+    ):
+        raise SystemExit("Release must prepare the pinned native artifact before Gradle")
+
     for job_name, block in blocks.items():
         steps_offset = block.find("\n    steps:\n")
         if steps_offset < 0:
@@ -820,9 +833,64 @@ def main() -> None:
         "net.clench.wallet.ui.components.TapsignerBdkImportPreflightTest",
         "canonicalMainnetAndTestnetAccountKeysPassTheRealBdkParser",
         "preflightRejectsNetworkMismatchAndMalformedOrigin",
-        "Expected the exact twenty-two named instrumentation tests to pass",
+        "Expected the exact candidate instrumentation test contract to pass",
+        'net.clench.wallet.data.repository.FrozenSigningBoundaryTest',
+        'phoneSignerRejectsFrozenRetainedPsbtAndUnfreezeRestoresSigning',
+        'rejectedPassphraseFeeBumpLocksEphemeralStateAndRecoversAfterExplicitUnlockAndGraphReload',
+        'net.clench.wallet.data.network.NativeElectrumOfflineTest',
+        'nativePingWorksThenOfflineClosesCapturedClientTransport',
+        'upstreamEofClosesNativeRelayWithoutWaitingForOuterDeadline',
+        'nativeUnconfirmedProjectionReplacesCachedConfirmationAndFailedSyncPreservesIt',
+        'invalidOwnerAndDuplicateRawOutpointsRejectBeforeWrites',
+        'legacyAliasFreezeAppearsInUiAndExplicitUnfreezeClearsOnlyItsWallet',
+        'migratedAliasRowsRoundTripBackupWithoutDroppingLabelsOrFreezes',
+        'net.clench.wallet.data.repository.FrozenInputRepositoryTest',
+        'explicitFrozenSelectionCannotOverridePolicyAndLegacyAliasesStayFrozen',
+        'metadataReadFailureStopsPsbtConstruction',
+        'retainedDraftRejectsFreezeBeforeAnyBroadcastConnection',
+        'singleBatchAndDrainRespectRoomFrozenState',
+        'net.clench.wallet.data.repository.TransactionHistorySnapshotTest',
+        'authoritativeUnconfirmedReconfirmationEvictionAndReappearanceSurviveRestart',
+        'invalidOrInterruptedSnapshotCannotPartiallyDemoteHistory',
+        "accountOneDerivesDifferentAddresses",
+        "accountZeroMatchesBdkStandardDescriptors",
+        "ambiguousLocalMappingRollsBackEarlierWalletWrites",
+        "backgroundedRelockAuthenticationCannotPersistRelaxation",
+        "collidingImportsPreserveBothWalletsForFrozenAndUnfrozenState",
+        "creationAndWatchOnlyConversionPreserveWhitespaceWithoutReinterpretingExistingWallets",
+        "encryptedDatabaseRoundTripsWalletWithProductionOpenHelper",
+        "encryptedUpgradeAndRestartPreserveWalletScopedMetadata",
+        "everySupportedLegacyRoutePreservesSurvivingRowsAndRestarts",
+        "exactlyOneKeyPerFieldIsRequiredBeforeAnyWalletPersistence",
+        "identicalWalletViewsRetainTheirExplicitOwnersOnRoundTrip",
+        "importPreviewStorageUnlockAndReopenedRepositoryHaveTheSameIdentity",
+        "interruptedMigrationRollsBackDdlAndRowsThenRetriesSuccessfully",
+        "malformedColdAndLockedWarmIntentsRemainContained",
+        "malformedWarmIntentsAreContainedAndValidInputStillWorks",
+        "migrate12To13CreatesAndValidatesSignerVaultSchema",
+        "multipleSourceViewsCannotSilentlyAliasOneExistingWallet",
+        "nativeBip39NormalizationIsTheSameForComposedAndDecomposedInput",
+        "net.clench.wallet.data.backup.WalletScopedMetadataTest",
+        "net.clench.wallet.data.local.ClenchDatabaseMigrationTest",
+        "net.clench.wallet.data.local.ClenchDatabaseSqlCipherTest",
+        "net.clench.wallet.data.local.WalletScopedMetadataMigrationTest",
+        "net.clench.wallet.data.repository.MultisigCreationBoundaryTest",
+        "net.clench.wallet.data.repository.PassphraseIdentityBoundaryTest",
+        "net.clench.wallet.ui.NfcIntentBoundaryTest",
+        "net.clench.wallet.ui.viewmodel.SweepDescriptorFactoryTest",
+        "offlineUnknownHistoricalOutpointsAreIsolatedAndCanonicalized",
+        "productionPreflightRejectsCorruptionWithoutMutatingWalletFile",
+        "relockPinFailureCancellationAndSuccessUseCurrentPin",
+        "relockRelaxationRequiresFreshAuthenticationAndSurvivesRestart",
+        "repeatedSameWalletImportIntentionallyUpdatesOnlyItsOwnRecord",
+        "sharedReceiveDescriptorDoesNotAliasDifferentChangePolicy",
+        "singleRowFieldUpdatesNeverReachAnotherWallet",
+        "unsupportedOldSchemasFailClosedWithoutReset",
+        "viewModelToRepositoryNativeAndRoomRetainsTheReviewedReceiveAndChangePolicy",
+        "wifDescriptorsUseAValidDistinctNonSpendableChangeDescriptor",
         "net.clench.wallet.data.repository.ExternalPartialSignatureRecoveryTest",
         "originalTransactionRemainsRecoverableAfterUnusablePartial",
+        "trimmedSignerReturnUsesOnlyCanonicalMetadata",
         "android-regression-results",
         "ClenchPartialRegression:I ClenchUiRegression:I",
         "net.clench.wallet.ui.AuthenticationGateUiTest",
@@ -839,6 +907,11 @@ def main() -> None:
         "cancelledControllerDoesNotPersistDowngrade",
         "fetch-depth: 0",
         "test -e /dev/kvm",
+        "Prove passphrase identity across forced process restart",
+        "CLENCH_PASSPHRASE_RESTART_DISPOSABLE",
+        "scripts/verification/run-passphrase-process-restart.sh",
+        "scripts/verification/test-passphrase-process-restart.py",
+        "passphrase-process-restart",
         "Prove exact BDK 2.3.1 to 3.0.0 persisted-wallet upgrade",
         "CLENCH_BDK_UPGRADE_ALLOW_EMULATOR_RESET: YES",
         "scripts/verification/run-bdk2-bdk3-inplace-upgrade.sh",
@@ -1293,6 +1366,9 @@ def main() -> None:
     ).read_text(encoding="utf-8")
     if "--no-build-cache" not in rebuild_script:
         raise SystemExit("Independent rebuild script does not disable Gradle build caching")
+    native_prepare = "python3 -B scripts/native/prepare-bdk.py"
+    if native_prepare not in rebuild_script or rebuild_script.index(native_prepare) >= rebuild_script.index("./gradlew"):
+        raise SystemExit("Independent rebuild must prepare its own pinned native artifact before Gradle")
     bundle_verifier = Path(
         "scripts/release/verify-release-bundle.sh"
     ).read_text(encoding="utf-8")

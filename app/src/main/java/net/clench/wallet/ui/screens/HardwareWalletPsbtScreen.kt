@@ -40,7 +40,7 @@ import net.clench.wallet.ui.components.TapsignerPinInput
 import net.clench.wallet.ui.components.TransactionReviewCard
 import net.clench.wallet.ui.components.SignerProgressPresentation
 import net.clench.wallet.ui.components.SignerProgressStepper
-import net.clench.wallet.ui.components.encodePsbtForDevice
+import net.clench.wallet.ui.components.encodePendingPsbtForDevice
 import net.clench.wallet.ui.components.psbtQrFrameDelayMs
 import net.clench.wallet.ui.components.isValidTapsignerPin
 import net.clench.wallet.ui.components.rememberImeDismissAction
@@ -54,22 +54,6 @@ import net.clench.wallet.ui.picker.PickerPurpose
 import net.clench.wallet.ui.picker.PickerRequest
 
 private enum class ColdcardNfcMode { Idle, SendUnsigned, ReceiveSigned }
-
-private sealed interface TapsignerNfcAttempt {
-    val id: Long
-
-    data class Status(override val id: Long) : TapsignerNfcAttempt
-
-    data class Sign(
-        override val id: Long,
-        val token: HardwareWalletPsbtViewModel.TapsignerSigningToken,
-        val cvc: CharArray
-    ) : TapsignerNfcAttempt
-}
-
-private fun TapsignerNfcAttempt.clearSecret() {
-    if (this is TapsignerNfcAttempt.Sign) cvc.fill('0')
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -413,17 +397,27 @@ fun HardwareWalletPsbtScreen(
                 hostActivity,
                 { tag ->
                     if (tagHandled.compareAndSet(false, true)) {
+                        val workerCvc = attempt.io.claimPin() ?: return@enableReaderMode
                         try {
+                            attempt.io.requireActive()
                             val signingResult = when (attempt) {
                                 is TapsignerNfcAttempt.Sign -> TapsignerNfcReader.signPsbt(
                                     tag = tag,
-                                    cvc = attempt.cvc,
-                                    psbtBase64 = attempt.token.psbtBase64
+                                    cvc = workerCvc,
+                                    psbtBase64 = attempt.token.psbtBase64,
+                                    onConnected = { connection ->
+                                        attempt.io.attach { connection.close() }
+                                        attempt.io.requireActive()
+                                    },
+                                    checkCancelled = attempt.io::requireActive
                                 )
                                 is TapsignerNfcAttempt.Status -> null
                             }
                             val status = if (signingResult == null) {
-                                TapsignerNfcReader.readStatus(tag).summary()
+                                TapsignerNfcReader.readStatus(tag) { connection ->
+                                    attempt.io.attach { connection.close() }
+                                    attempt.io.requireActive()
+                                }.summary()
                             } else {
                                 signingResult.summary
                             }
@@ -457,6 +451,8 @@ fun HardwareWalletPsbtScreen(
                                     tapsignerAttempt = null
                                 }
                             }
+                        } finally {
+                            workerCvc.fill('0')
                         }
                     }
                 },
@@ -535,10 +531,8 @@ fun HardwareWalletPsbtScreen(
 
     // Pre-compute QR frames: BBQr for Coldcard Q, BC-UR for other QR devices.
     // Coldcard Mk4/Mk5 do not have a camera; use NFC or SD card file transfer.
-    val qrFrames = remember(psbtBase64, deviceType) {
-        if (psbtBase64.isNotEmpty() && deviceType.supportsQr) {
-            encodePsbtForDevice(psbtBase64, deviceType)
-        } else emptyList()
+    val qrFrames = remember(uiState.exportablePsbtBase64, deviceType) {
+        encodePendingPsbtForDevice(uiState.exportablePsbtBase64, deviceType)
     }
 
     // Manual frame advance state for BBQr
