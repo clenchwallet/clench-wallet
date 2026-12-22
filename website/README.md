@@ -35,9 +35,12 @@ cache key, header, and footer are generated automatically.
 
 ## Release and F-Droid copy
 
-The signed GitHub release version and tag come from the single release record in
-`site.json`. Update that record only after the corresponding GitHub release is
-public.
+Update the release fields in `site.json` together after the GitHub release is
+public and **Verify Public Release** has succeeded for that tag. Set the version,
+tag, short summary, and homepage `lastmod`. Use the SHA-256 of the **signed**
+`clench-<version>-release.apk` from the published checksums, not the unsigned APK
+or verification archive. Link the successful public verification job in
+`release_verification_url`. Rebuild and check the generated links before deployment.
 
 Do not hard-code a numeric F-Droid version. F-Droid publishes on its own cadence,
 so its official package page is the source of truth for the version currently
