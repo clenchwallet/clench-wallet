@@ -21,7 +21,12 @@ TOKEN_RE = re.compile(r"{{([a-z][a-z0-9_]*)}}")
 SAFE_HTML_NAME_RE = re.compile(r"[a-z0-9][a-z0-9-]*\.html")
 CSS_CLASS_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_-]*(?: [A-Za-z_][A-Za-z0-9_-]*)*")
 VERSION_RE = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
+VERIFICATION_URL_RE = re.compile(
+    r"https://github\.com/clenchwallet/clench-wallet/actions/runs/[1-9][0-9]*/job/[1-9][0-9]*"
+)
+RELEASE_KEYS = {"release_summary", "release_apk_sha256", "release_verification_url"}
 TOP_LEVEL_KEYS = {
+    *RELEASE_KEYS,
     "base_url",
     "release_version",
     "release_tag",
@@ -40,6 +45,7 @@ PAGE_KEYS = {
     "main_class",
 }
 GLOBAL_TOKENS = {
+    *RELEASE_KEYS,
     "base_url",
     "release_version",
     "release_tag",
@@ -131,6 +137,12 @@ def _validate_config(data: dict[str, Any]) -> dict[str, Any]:
     if release_tag != f"v{release_version}":
         raise SiteError("release_tag must equal 'v' followed by release_version")
 
+    release = {key: _require_string(data[key], key) for key in RELEASE_KEYS}
+    if not re.fullmatch(r"[a-f0-9]{64}", release["release_apk_sha256"]):
+        raise SiteError("release_apk_sha256 must contain 64 lowercase hexadecimal characters")
+    if not VERIFICATION_URL_RE.fullmatch(release["release_verification_url"]):
+        raise SiteError("release_verification_url must point to a Clench Wallet Actions job")
+
     copyright_year = data["copyright_year"]
     if (
         not isinstance(copyright_year, int)
@@ -208,6 +220,7 @@ def _validate_config(data: dict[str, Any]) -> dict[str, Any]:
         "base_url": base_url,
         "release_version": release_version,
         "release_tag": release_tag,
+        **release,
         "copyright_year": copyright_year,
         "pages": pages,
     }
@@ -294,6 +307,7 @@ def expected_outputs(root: Path = WEBSITE_ROOT) -> dict[Path, bytes]:
         "base_url": config["base_url"],
         "release_version": config["release_version"],
         "release_tag": config["release_tag"],
+        **{key: config[key] for key in RELEASE_KEYS},
         "copyright_year": config["copyright_year"],
         "css_version": css_version,
     }
