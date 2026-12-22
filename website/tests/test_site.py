@@ -105,6 +105,9 @@ def write_fixture(root: Path) -> None:
         "base_url": "https://example.test",
         "release_version": "1.2.3",
         "release_tag": "v1.2.3",
+        "release_summary": "Storage & network updates",
+        "release_apk_sha256": "ab" * 32,
+        "release_verification_url": "https://github.com/clenchwallet/clench-wallet/actions/runs/42/job/57",
         "copyright_year": 2026,
         "pages": [
             {
@@ -165,6 +168,20 @@ class RendererTests(unittest.TestCase):
             "unexpected generated HTML: public/forgotten.html",
             site_build.check_site(self.root),
         )
+
+    def test_invalid_release_evidence_is_rejected(self) -> None:
+        path = self.root / "site.json"
+        config = json.loads(path.read_text(encoding="utf-8"))
+        for key, value in [
+            ("release_apk_sha256", "a" * 63),
+            ("release_apk_sha256", "z" * 64),
+            ("release_verification_url", "https://github.com/other/repo/actions/runs/42/job/57"),
+            ("release_verification_url", config["release_verification_url"] + "?redirect=1"),
+        ]:
+            with self.subTest(key=key, value=value):
+                path.write_text(json.dumps({**config, key: value}), encoding="utf-8")
+                with self.assertRaisesRegex(site_build.SiteError, key):
+                    site_build.expected_outputs(self.root)
 
     def test_metadata_is_escaped_and_only_fragments_render_as_markup(self) -> None:
         site_build.build_site(self.root)
@@ -326,6 +343,17 @@ class PublishedSiteTests(unittest.TestCase):
         tag = self.config["release_tag"]
         self.assertIn(f"Latest signed release · v{version}", index)
         self.assertIn(f"/releases/tag/{tag}", index)
+        repo = "https://github.com/clenchwallet/clench-wallet"
+        download = f"{repo}/releases/download/{tag}"
+        links = self.parsers["index.html"].hrefs
+        self.assertEqual(
+            [f"{download}/clench-{version}-release.apk"],
+            [url for url in links if url.endswith(".apk")],
+        )
+        self.assertIn(f"{download}/SHA256SUMS", links)
+        self.assertIn(f"{repo}/blob/{tag}/docs/release/signed-release-verification.md", links)
+        self.assertIn(self.config["release_verification_url"], links)
+        self.assertIn(f'<code>{self.config["release_apk_sha256"]}</code>', index)
 
     def test_public_is_the_complete_deploy_root(self) -> None:
         public = WEBSITE_ROOT / "public"

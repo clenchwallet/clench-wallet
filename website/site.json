@@ -1,7 +1,10 @@
 {
   "base_url": "https://clench.net",
-  "release_version": "0.3.36",
-  "release_tag": "v0.3.36",
+  "release_version": "0.3.37",
+  "release_tag": "v0.3.37",
+  "release_summary": "Clench now uses SQLCipher 4.22.0 for encrypted storage and updated networking libraries. The database layout, wallet key format, and transaction signing process are unchanged.",
+  "release_apk_sha256": "d9c155d7920f6e8aa06b04cedf93e3dcdf9fe715886236438d7f8cdf65d0a0b3",
+  "release_verification_url": "https://github.com/clenchwallet/clench-wallet/actions/runs/50976572588/job/157409903785",
   "copyright_year": 2026,
   "pages": [
     {
@@ -12,7 +15,7 @@
       "description": "Clench Wallet is a Bitcoin-only Android wallet for single-signature, multisig, watch-only wallets, hardware wallets, Tor, and your own Electrum server.",
       "og_title": "Clench Wallet",
       "og_description": "Bitcoin-only wallet for Android, with signed releases and independent build evidence.",
-      "lastmod": "2026-10-27",
+      "lastmod": "2026-12-22",
       "main_class": "home-page"
     },
     {
