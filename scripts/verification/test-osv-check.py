@@ -103,7 +103,7 @@ def main() -> None:
 
         allowlist.write_text(json.dumps({"schemaVersion": 1, "entries": []}))
         upstream = "pkg:maven/org.bitcoindevkit/bdk-android@3.0.0"
-        rebuilt = upstream + "-clench.1"
+        rebuilt = upstream + "-clench.2"
         component = {
             "purl": rebuilt,
             "pedigree": {"ancestors": [{
@@ -138,9 +138,10 @@ def main() -> None:
                 altered["pedigree"]["ancestors"].append(copy.deepcopy(altered["pedigree"]["ancestors"][0]))
             sbom.write_text(json.dumps({"components": [altered]}))
             expect_failure(lambda: MODULE.load_purls(sbom), "exact pinned upstream wrapper pedigree")
-        component["purl"] = upstream + "-clench.2"
-        sbom.write_text(json.dumps({"components": [component]}))
-        expect_failure(lambda: MODULE.load_purls(sbom), "upstream advisory mapping is required")
+        for suffix in ("-clench.1", "-clench.3"):
+            component["purl"] = upstream + suffix
+            sbom.write_text(json.dumps({"components": [component]}))
+            expect_failure(lambda: MODULE.load_purls(sbom), "upstream advisory mapping is required")
 
     print("OSV release-gate hostile self-tests passed.")
 

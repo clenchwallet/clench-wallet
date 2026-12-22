@@ -820,5 +820,5 @@
   "coverage": "native payload identity only; upstream source graph and advisory review required",
   "lockfile_sha256": "7e54623e28090568f10eff1555dbb34ff127486e72c3334dbefa88fa21cc11a8",
   "schemaVersion": 1,
-  "verification_metadata_sha256": "52dc53962ed140d759cf7ff14ce9923079d14a6b3d490c5379ecad59ae4d4e06"
+  "verification_metadata_sha256": "5decc055889fed951801183a904cffb91089cb39ce47a6ef6b1b6033effeeaa1"
 }

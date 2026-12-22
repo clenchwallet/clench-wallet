@@ -1258,7 +1258,7 @@
     }
   },
   "advisory_retrieved_at": "2026-12-22T00:06:14.203720+00:00",
-  "application_sha256": "54930fa5996be98be3fef596a81df38ffbefeccf03b7662d3160e3e7c5e78c0c",
+  "application_sha256": "aa885689fb6d29612f37f4d689912d21a0a9ff53417cef4de4b2873c2cd2b53c",
   "application_source_files": [
     {
       "path": "app/src/main/AndroidManifest.xml",
@@ -1869,5 +1869,13 @@
       "version": "0.25.4"
     }
   ],
-  "verification_boundary": "Scoped production behavior under Android app isolation, not a binary clearance, device-compromise assurance, complete native C review or hardware acceptance."
+  "verification_boundary": "Scoped production behavior under Android app isolation, not a binary clearance, device-compromise assurance, complete native C review or hardware acceptance.",
+  "verification_metadata_delta": {
+    "artifact": "guava-parent-33.7.2-android.pom",
+    "coordinate": "com.google.guava:guava-parent:33.7.2-android",
+    "scope": "The Guava POM names this parent. The parent POM matches both Maven Central digest files. Only the additional Gradle metadata pin changes the production input binding; no runtime version, native input, application source, advisory disposition or expiry changes.",
+    "sha256": "336126e77147a7bb849750b972f53870577b7427e0ff37d68aca1d1a728a6eb2",
+    "sha512": "0f66df08d1a64bb0e77289446bdf86cc57d485c4f373e12df63237ccc80ea51474922e208ca0d8b544bda7b7e79c94c1727d03bd9e89971a2c0979a5c0745f4e",
+    "source": "https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/33.7.2-android/guava-parent-33.7.2-android.pom"
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "application_sha256": "54930fa5996be98be3fef596a81df38ffbefeccf03b7662d3160e3e7c5e78c0c",
+  "application_sha256": "aa885689fb6d29612f37f4d689912d21a0a9ff53417cef4de4b2873c2cd2b53c",
   "entries": [
     {
       "advisory_sha256": "746f2e51ece2d8c823f45d92967e87b68abf8445e461fbbeacaf213e40493ecd",
@@ -135,7 +135,7 @@
     },
     {
       "path": "docs/security/native-cargo-review-2026-12-22.json",
-      "sha256": "b3b90b725ec72c0ef3edbbac64a10a533f89a20d7b99993c8aa1d62c511429ea"
+      "sha256": "1f946553a243a40f1c279bd3e1a1d1c9214a039494010ff871577bdde6ee5d65"
     },
     {
       "path": "docs/security/native-cargo-review.md",
@@ -143,7 +143,7 @@
     },
     {
       "path": "docs/security/native-dependencies.json",
-      "sha256": "b248aa1c339e9e9b48531b357f761b769ea90f503e9e03c1625749341aebde96"
+      "sha256": "7c9686a4d471ca388865db6a6512c0fc0d22ed35a8cf3600d1a7bb7e96b97307"
     },
     {
       "path": "docs/security/threat-model.md",
