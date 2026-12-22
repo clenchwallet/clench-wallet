@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donate to Clench Wallet</title>
+  <meta name="description" content="Support open-source Clench Wallet development with a one-time Bitcoin donation. Choose a satoshi amount and check out with BTCPay.">
+  <meta name="theme-color" content="#0d0d0e">
+  <meta property="og:title" content="Donate to Clench Wallet">
+  <meta property="og:description" content="Support Clench Wallet development with a one-time Bitcoin donation.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://clench.net/donate.html">
+  <meta property="og:image" content="https://clench.net/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Donate to Clench Wallet">
+  <meta name="twitter:description" content="Support Clench Wallet development with a one-time Bitcoin donation.">
+  <meta name="twitter:image" content="https://clench.net/og-image.png">
+  <link rel="canonical" href="https://clench.net/donate.html">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/site.css?v=4c6de869eaa3">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="Clench Wallet home">
+        <picture>
+          <source media="(prefers-color-scheme: light)" srcset="/assets/clench-mark-light.png">
+          <img src="/assets/clench-mark-dark.png" alt="" width="512" height="512">
+        </picture>
+        <span>Clench Wallet</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="/#screenshots">App</a>
+        <a class="nav-mobile-optional" href="/#features">Features</a>
+        <a href="/#download">Download</a>
+        <a class="nav-mobile-optional" href="/privacy.html">Privacy</a>
+        <a href="https://github.com/clenchwallet/clench-wallet">Source</a>
+        <a class="donate-link" href="/donate.html">Donate</a>
+      </nav>
+    </div>
+  </header>
+
+
+  <main id="main" class="donation-page">
+    <div class="shell donation-layout">
+      <div>
+        <p class="eyebrow">Bitcoin donations</p>
+        <h1>Support Clench Wallet</h1>
+        <p class="lead">If Clench has been useful to you, a one-time Bitcoin donation helps support its development. Clench is free to use. Donations are optional.</p>
+      </div>
+
+      <form class="donation-form" action="https://btcps.p1a.net/api/v1/invoices" method="post">
+        <input type="hidden" name="storeId" value="7vMTFcAtXGuSzLHtV1YsoQva3Sc8j1U28DK1fLdrdUsR">
+        <input type="hidden" name="currency" value="SATS">
+        <input type="hidden" name="checkoutDesc" value="Clench Wallet donation">
+        <label for="donation-amount">Donation amount</label>
+        <div class="donation-amount">
+          <input id="donation-amount" name="price" type="number" inputmode="numeric" min="1" step="1" value="5000" required aria-describedby="donation-unit">
+          <span id="donation-unit">sats</span>
+        </div>
+        <p>Pay with Lightning or on-chain Bitcoin. For small amounts, Lightning usually costs less.</p>
+        <button type="submit">Continue to BTCPay <span aria-hidden="true">↗</span></button>
+        <p>Checkout opens at <strong>btcps.p1a.net</strong>. Check the amount and network in your wallet before you pay. Never share your recovery phrase.</p>
+      </form>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div>
+        <a class="brand footer-brand" href="/" aria-label="Clench Wallet home">
+          <img src="/assets/clench-mark-dark.png" alt="" width="512" height="512">
+          <span>Clench Wallet</span>
+        </a>
+        <p>Open-source Bitcoin wallet for Android.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="https://f-droid.org/packages/net.clench.wallet/">F-Droid</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/contact.html">Contact</a>
+        <a href="https://github.com/clenchwallet/clench-wallet">GitHub</a>
+        <a href="https://x.com/clenchwallet">X</a>
+        <a class="donate-link" href="/donate.html">Donate</a>
+      </nav>
+    </div>
+    <div class="shell footer-bottom">
+      <p>&copy; 2026 Clench Wallet. No cookies or analytics.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

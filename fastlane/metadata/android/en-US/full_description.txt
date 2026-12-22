@@ -31,3 +31,5 @@ Security and privacy features:
 Network use is limited to wallet sync and optional user-triggered fee or price data lookups.
 
 Clench is free software under the MIT License.
+
+Support development with a Bitcoin donation: https://clench.net/donate.html

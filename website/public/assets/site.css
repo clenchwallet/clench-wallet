@@ -790,6 +790,94 @@ p {
   border-color: var(--accent);
 }
 
+.site-nav .donate-link,
+.footer-links .donate-link {
+  color: var(--accent-soft);
+}
+
+.donation-page {
+  background: radial-gradient(ellipse at top left, rgba(255,115,0,.1), transparent 60%);
+}
+
+.donation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, .75fr);
+  align-items: center;
+  gap: clamp(36px, 7vw, 92px);
+  padding-block: clamp(44px, 10vw, 130px);
+}
+
+.donation-layout h1 {
+  font-size: clamp(2.8rem, 6.8vw, 5.9rem);
+  line-height: .98;
+}
+
+.donation-form {
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+}
+
+.donation-form label {
+  font-weight: 720;
+}
+
+.donation-amount {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 10px 16px;
+  border: 1px solid #79797d;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--accent-soft);
+  font-weight: 700;
+}
+
+.donation-amount input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 2rem;
+}
+
+.donation-form p {
+  margin: 0;
+  font-size: .92rem;
+}
+
+.donation-form strong {
+  color: var(--muted-strong);
+}
+
+.donation-form button {
+  width: 100%;
+  margin: 24px 0 16px;
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--bg);
+  font: inherit;
+  font-weight: 780;
+  cursor: pointer;
+}
+
+.donation-form button:hover {
+  background: var(--accent-soft);
+}
+
+.donation-form :focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
 @media (max-width: 980px) {
   .hero-layout {
     grid-template-columns: minmax(0, 1fr) minmax(320px, .65fr);
@@ -854,6 +942,7 @@ p {
   .proof-grid,
   .split-heading,
   .download-panel,
+  .donation-layout,
   .security-layout {
     grid-template-columns: 1fr;
   }
@@ -886,6 +975,15 @@ p {
 }
 
 @media (max-width: 560px) {
+  .header-inner {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .site-nav {
+    justify-content: flex-start;
+  }
+
   .shell,
   .content-shell {
     width: calc(100% - 28px);

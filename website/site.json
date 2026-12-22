@@ -12,7 +12,7 @@
       "description": "Clench Wallet is a Bitcoin-only Android wallet for single-signature, multisig, watch-only wallets, hardware wallets, Tor, and your own Electrum server.",
       "og_title": "Clench Wallet",
       "og_description": "Bitcoin-only wallet for Android, with signed releases and independent build evidence.",
-      "lastmod": "2026-10-27",
+      "lastmod": "2026-12-22",
       "main_class": "home-page"
     },
     {
@@ -23,7 +23,7 @@
       "description": "Clench Wallet privacy policy for the Android app and static website.",
       "og_title": "Privacy Policy — Clench Wallet",
       "og_description": "How the Clench Wallet Android app and static website handle privacy.",
-      "lastmod": "2026-09-01",
+      "lastmod": "2026-12-22",
       "main_class": "content-page"
     },
     {
@@ -34,8 +34,19 @@
       "description": "Contact Clench Wallet for security reports and GitHub issues.",
       "og_title": "Contact — Clench Wallet",
       "og_description": "Contact Clench Wallet for security reports, bugs, feature requests, and questions.",
-      "lastmod": "2026-09-01",
+      "lastmod": "2026-12-22",
       "main_class": "content-page"
+    },
+    {
+      "source": "donate.html",
+      "output": "donate.html",
+      "path": "/donate.html",
+      "title": "Donate to Clench Wallet",
+      "description": "Support open-source Clench Wallet development with a one-time Bitcoin donation. Choose a satoshi amount and check out with BTCPay.",
+      "og_title": "Donate to Clench Wallet",
+      "og_description": "Support Clench Wallet development with a one-time Bitcoin donation.",
+      "lastmod": "2026-12-22",
+      "main_class": "donation-page"
     }
   ]
 }
