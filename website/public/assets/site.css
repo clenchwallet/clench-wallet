@@ -770,24 +770,83 @@ p {
   margin-top: 9px;
 }
 
-.link-stack {
+.contact-form {
   display: grid;
-  gap: 10px;
-  margin: 32px 0 42px;
-}
-
-.link-stack a {
-  padding: 14px 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 28px 0;
+  padding: clamp(18px, 4vw, 32px);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 20px;
   background: var(--surface);
-  color: var(--text);
-  font-weight: 720;
-  text-decoration: none;
 }
 
-.link-stack a:hover {
-  border-color: var(--accent);
+.contact-form label {
+  font-weight: 720;
+}
+
+.contact-form label span {
+  color: var(--muted-strong);
+  font-weight: 400;
+}
+
+.contact-form textarea,
+.contact-form input[type="email"] {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #79797d;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.contact-form textarea {
+  resize: vertical;
+  min-height: 8rem;
+  margin-bottom: 12px;
+}
+
+.contact-form button {
+  margin-top: 14px;
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--bg);
+  font: inherit;
+  font-weight: 780;
+  cursor: pointer;
+}
+
+.contact-form button:hover {
+  background: var(--accent-soft);
+}
+
+.contact-form :focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 3px;
+}
+
+.contact-success,
+.contact-error {
+  padding: 14px 18px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-raised);
+  overflow-wrap: anywhere;
+}
+
+.contact-success {
+  display: none;
+}
+
+.contact-success:target {
+  display: block;
+  margin-top: 28px;
+}
+
+.contact-error {
+  border-color: #ff8880;
 }
 
 .site-nav .donate-link,

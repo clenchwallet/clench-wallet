@@ -23,9 +23,9 @@
       "output": "privacy.html",
       "path": "/privacy.html",
       "title": "Privacy Policy — Clench Wallet",
-      "description": "Clench Wallet privacy policy for the Android app and static website.",
+      "description": "Clench Wallet privacy policy for the Android app and website.",
       "og_title": "Privacy Policy — Clench Wallet",
-      "og_description": "How the Clench Wallet Android app and static website handle privacy.",
+      "og_description": "How the Clench Wallet Android app and website handle privacy.",
       "lastmod": "2026-12-22",
       "main_class": "content-page"
     },
@@ -34,9 +34,9 @@
       "output": "contact.html",
       "path": "/contact.html",
       "title": "Contact — Clench Wallet",
-      "description": "Contact Clench Wallet for security reports and GitHub issues.",
+      "description": "Send a private message or security report to Clench Wallet, or share a bug or feature request on GitHub.",
       "og_title": "Contact — Clench Wallet",
-      "og_description": "Contact Clench Wallet for security reports, bugs, feature requests, and questions.",
+      "og_description": "Contact Clench Wallet privately or share bugs and feature requests on GitHub.",
       "lastmod": "2026-12-22",
       "main_class": "content-page"
     },
