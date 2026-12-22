@@ -11,7 +11,7 @@ import tomllib
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
-OWNER = "pkg:maven/org.bitcoindevkit/bdk-android@3.0.0-clench.1"
+OWNER = "pkg:maven/org.bitcoindevkit/bdk-android@3.0.0-clench.2"
 SOURCE = "https://github.com/bitcoindevkit/bdk-ffi/blob/cfb3418524d451ba8d1758f0ec27f8443740b422/bdk-ffi/Cargo.lock"
 BASE_LOCK_SHA256 = "8e86d388a119564809fafa5fed1b851357f08d8a5cb03634ec6092aec074476a"
 BASE_LOCK_RELATIVE = "docs/security/upstream/bdk-ffi-3.0.0-Cargo.lock"

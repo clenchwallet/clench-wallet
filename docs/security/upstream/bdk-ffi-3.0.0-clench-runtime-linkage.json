@@ -6,11 +6,13 @@
       "libc.so"
     ],
     "needed_equal_vendor": true,
-    "rustls_0_23_45_marker_present": true,
-    "rustls_0_23_40_marker_absent": true,
-    "webpki_0_103_14_marker_present": true,
+    "absolute_checkout_path_absent": true,
+    "rustls_0_23_46_marker_present": true,
+    "rustls_webpki_0_103_16_marker_present": true,
     "anyhow_1_0_103_marker_present": true,
-    "absolute_checkout_path_absent": true
+    "serde_json_1_0_157_marker_present": true,
+    "rustls_0_23_45_marker_present": false,
+    "rustls_webpki_0_103_14_marker_present": false
   },
   "armeabi-v7a": {
     "needed": [
@@ -19,11 +21,13 @@
       "libc.so"
     ],
     "needed_equal_vendor": true,
-    "rustls_0_23_45_marker_present": true,
-    "rustls_0_23_40_marker_absent": true,
-    "webpki_0_103_14_marker_present": true,
+    "absolute_checkout_path_absent": true,
+    "rustls_0_23_46_marker_present": true,
+    "rustls_webpki_0_103_16_marker_present": true,
     "anyhow_1_0_103_marker_present": true,
-    "absolute_checkout_path_absent": true
+    "serde_json_1_0_157_marker_present": true,
+    "rustls_0_23_45_marker_present": false,
+    "rustls_webpki_0_103_14_marker_present": false
   },
   "x86_64": {
     "needed": [
@@ -32,10 +36,12 @@
       "libc.so"
     ],
     "needed_equal_vendor": true,
-    "rustls_0_23_45_marker_present": true,
-    "rustls_0_23_40_marker_absent": true,
-    "webpki_0_103_14_marker_present": true,
+    "absolute_checkout_path_absent": true,
+    "rustls_0_23_46_marker_present": true,
+    "rustls_webpki_0_103_16_marker_present": true,
     "anyhow_1_0_103_marker_present": true,
-    "absolute_checkout_path_absent": true
+    "serde_json_1_0_157_marker_present": true,
+    "rustls_0_23_45_marker_present": false,
+    "rustls_webpki_0_103_14_marker_present": false
   }
 }

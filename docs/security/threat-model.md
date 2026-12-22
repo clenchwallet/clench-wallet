@@ -109,6 +109,25 @@ This threat model covers Clench Wallet as a Bitcoin-only, non-custodial Android 
 - New OneKey Pro, Krux, Specter DIY, camera-format, and TAPSIGNER multisig paths
   have automated coverage but no recorded v0.3.28 physical-device acceptance.
 
+## Dependency boundary for 0.3.37
+
+Room uses SQLCipher 4.22.0. BDK 3.0.0-clench.2 separately opens plaintext
+public-wallet state using bundled SQLite 3.45.0. A SQLCipher upgrade does
+not update that SQLite copy. The supported application boundary relies on
+Android isolating the database directory from other apps. Cloud and device
+transfer exclude database files, and state restoration consumes JSON records,
+not externally supplied SQLite databases or WALs. This does not protect
+private files from code executing as the app UID or from a compromised OS.
+Any raw database restore or new file-sharing route requires renewed review.
+
+Native dependencies are built with a changed Cargo lock under a distinct
+local Maven coordinate. The upstream wrapper and source commit are unchanged.
+The legacy TLS components have not been removed. The application still owns
+upstream trust decisions through its relay and platform TLS. See the
+[scoped dependency assessment](native-cargo-dispositions.md). The release
+signer, protected environment and independent rebuild requirements are
+unchanged.
+
 ## Review Triggers
 
 Update this threat model when changing:

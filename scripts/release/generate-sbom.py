@@ -124,7 +124,7 @@ def locked_runtime_components(
                 ],
             ],
         }
-        if (group, name, version) == ("org.bitcoindevkit", "bdk-android", "3.0.0-clench.1"):
+        if (group, name, version) == ("org.bitcoindevkit", "bdk-android", "3.0.0-clench.2"):
             upstream_hash = "e11f099ab3f7acce9770825d9f431ce0970a30356c46ebed6aef66594491bb1e"
             upstream_artifacts = artifact_inventory.get(("org.bitcoindevkit", "bdk-android", "3.0.0"), [])
             if ("bdk-android-3.0.0.aar", upstream_hash) not in upstream_artifacts:

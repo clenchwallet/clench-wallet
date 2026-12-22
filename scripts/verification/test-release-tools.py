@@ -602,7 +602,7 @@ def test_sbom_and_provenance(temp: Path) -> None:
 
     stripped_pedigree = json.loads(sbom_first.read_text(encoding="utf-8"))
     rebuilt_bdk = next(component for component in stripped_pedigree["components"]
-                       if component["purl"] == "pkg:maven/org.bitcoindevkit/bdk-android@3.0.0-clench.1")
+                       if component["purl"] == "pkg:maven/org.bitcoindevkit/bdk-android@3.0.0-clench.2")
     del rebuilt_bdk["pedigree"]
     stripped_path = temp / "sbom-stripped-upstream-pedigree.json"
     stripped_path.write_text(json.dumps(stripped_pedigree), encoding="utf-8")

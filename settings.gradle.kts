@@ -8,7 +8,7 @@ pluginManagement {
 
 // Build this reviewed native artifact explicitly before invoking Gradle. Never fall
 // back to a remote artifact under the source-rebuild coordinate.
-val localBdkVersion = "3.0.0-clench.1"
+val localBdkVersion = "3.0.0-clench.2"
 val localBdkRepository = rootDir.resolve("build/native-bdk/maven")
 val localBdkArtifact = localBdkRepository.resolve(
     "org/bitcoindevkit/bdk-android/$localBdkVersion/bdk-android-$localBdkVersion"

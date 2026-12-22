@@ -223,11 +223,17 @@ class NativeCargoTests(unittest.TestCase):
             scanner.ROOT / "docs/security/native-dependencies.json")
         self.assertEqual(198, len(purls))
         self.assertIn("pkg:cargo/rustls-webpki@0.101.7", purls)
-        self.assertIn("pkg:cargo/rustls-webpki@0.103.14", purls)
+        self.assertIn("pkg:cargo/rustls-webpki@0.103.16", purls)
         self.assertIn("pkg:cargo/anyhow@1.0.103", purls)
-        self.assertIn("pkg:cargo/rustls@0.23.45", purls)
+        self.assertIn("pkg:cargo/rustls@0.23.46", purls)
         self.assertNotIn("pkg:cargo/anyhow@1.0.102", purls)
         self.assertNotIn("pkg:cargo/rustls@0.23.40", purls)
+        self.assertIn("pkg:cargo/serde_json@1.0.157", purls)
+        self.assertIn("pkg:cargo/rustix@1.1.6", purls)
+        self.assertIn("pkg:cargo/tokio@1.53.3", purls)
+        for old in ("rustls@0.23.45", "rustls-webpki@0.103.14", "rustix@1.1.4",
+                    "tokio@1.52.3", "serde_json@1.0.150"):
+            self.assertNotIn("pkg:cargo/" + old, purls)
         self.assertIn("pkg:cargo/aws-lc-rs@1.18.0", purls)
         self.assertIn("pkg:cargo/aws-lc-sys@0.44.0", purls)
 
