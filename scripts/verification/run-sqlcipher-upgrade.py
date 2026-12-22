@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact-source 4.15 -> 4.17 encrypted Room/WAL regression on a disposable emulator."""
+"""Exact-source 4.15 -> 4.22 encrypted Room/WAL regression on a disposable emulator."""
 import hashlib
 import json
 import os
@@ -79,7 +79,7 @@ def main():
             ((common / "info/grafts").exists() and (common / "info/grafts").stat().st_size):
         raise RuntimeError("Source substitution metadata is not allowed")
     require_source_history(root, PRODUCER, consumer, SOURCE_BASE)
-    for commit, version in ((PRODUCER, "4.15.0"), (consumer, "4.17.0")):
+    for commit, version in ((PRODUCER, "4.15.0"), (consumer, "4.22.0")):
         build = run(["git", "show", commit + ":app/build.gradle.kts"], cwd=root)
         lock = run(["git", "show", commit + ":app/gradle.lockfile"], cwd=root)
         if f'implementation("net.zetetic:sqlcipher-android:{version}")' not in build or \
@@ -163,7 +163,7 @@ def main():
             touched = True
             for apk in apks[label]:
                 run(adb + ["install", "-r", str(apk)])
-            classes = ["SqlCipher415WriterTest"] if label == "producer" else ["SqlCipher417ReaderTest", "SqlCipher417ReopenTest"]
+            classes = ["SqlCipher415WriterTest"] if label == "producer" else ["SqlCipher422ReaderTest", "SqlCipher422ReopenTest"]
             for test in classes:
                 run(adb + ["shell", "am", "force-stop", APP])
                 result = run(adb + ["shell", "am", "instrument", "-w", "-r",
@@ -173,7 +173,7 @@ def main():
                 require_one_passing_case(result, FIXTURE_PACKAGE + test)
         (evidence / "result.json").write_text(json.dumps({
             "producer_commit": PRODUCER, "consumer_commit": consumer,
-            "producer_version": "4.15.0", "consumer_version": "4.17.0",
+            "producer_version": "4.15.0", "consumer_version": "4.22.0",
             "fixture_sha256": hashlib.sha256(fixture.read_bytes()).hexdigest(),
             "overlays": overlays,
             "disposable_signer_sha256": cert_hash, "tests_passed": 3,
