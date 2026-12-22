@@ -1,6 +1,6 @@
 # Clench.net
 
-Static source for [clench.net](https://clench.net/). The production site has no
+Source for [clench.net](https://clench.net/). The production site has no
 JavaScript, remote fonts, analytics, or hot-linked assets. A small standard-library
 Python builder resolves shared templates before deployment, so browsers receive
 complete static HTML without client-side includes.
@@ -13,7 +13,7 @@ Run from this directory:
 python3 build.py
 python3 build.py --check
 python3 -m unittest discover -s tests -v
-python3 -m http.server --directory public 8765
+php -S 127.0.0.1:8765 -t public
 ```
 
 Then open <http://127.0.0.1:8765/>. Generated files in `public/` are committed so
@@ -58,3 +58,23 @@ Deploy only the contents of `public/` to the web root. The deployment must retai
 `public/.well-known/autoconfig/mail/config-v1.1.xml`; it is the public mail-client
 configuration for `clench.net`, not an obsolete website page. Do not deploy
 `site.json`, templates, tests, the builder, or this README.
+
+
+## Contact form
+
+Serve the generated pages as static files and execute `public/contact.php` with
+PHP 8 and a configured local mail service. A static-only server will not handle
+the form. Place the existing destination address on one line in
+`clench-contact/recipient.txt` **beside** the document root, never inside it or
+in source control. The PHP worker must be able to read that file and write
+`limits.json` in the same private directory. Check that GET /contact.php redirects
+to /contact.html before publishing the form.
+
+The handler sends plain text, with an optional Reply-To, to that fixed address.
+It limits submissions to three per 15 minutes per IP and 30 per hour overall.
+Counters are pruned on subsequent submissions; no message bodies are written
+to the counter file. The form uses no JavaScript or third-party CAPTCHA.
+
+With PHP CLI installed, the test suite runs the handler with a temporary
+capture program instead of sending real mail. A local preview can display the
+form without a mailbox configured; POST then reports that it is unavailable.

@@ -1,17 +1,21 @@
     <div class="content-shell">
-      <p class="eyebrow">Contact</p>
-      <h1>Report issues or ask questions</h1>
-      <p class="lead">Use public GitHub issues for normal bugs and feature requests. Use email for security reports.</p>
+      <p class="eyebrow">Contact Clench Wallet</p>
+      <h1>Send us a message</h1>
+      <p class="lead">Use this form for private questions and security reports. For public bug reports and feature requests, use <a href="https://github.com/clenchwallet/clench-wallet/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.</p>
 
-      <div class="link-stack">
-        <a href="mailto:cw@clench.net">cw@clench.net</a>
-        <a href="https://github.com/clenchwallet/clench-wallet/issues" target="_blank" rel="noopener noreferrer">GitHub issues</a>
-        <a href="https://x.com/clenchwallet" target="_blank" rel="noopener noreferrer">@clenchwallet on X</a>
-      </div>
+      <p class="contact-success" id="sent" role="status" tabindex="-1">Thanks! Your message has been sent.</p>
+      <form class="contact-form" id="message-form" action="/contact.php" method="post" accept-charset="UTF-8">
+        <!-- contact-feedback -->
+        <div hidden>
+          <label for="website">Website</label>
+          <input id="website" type="text" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="6" maxlength="4000" required></textarea>
+        <label for="reply">Email for a reply <span>(optional)</span></label>
+        <input id="reply" type="email" name="reply" maxlength="254" autocomplete="email">
+        <button type="submit">Send message</button>
+      </form>
 
-      <h2>Security reports</h2>
-      <p>If a report includes exploitable details, private keys, seed phrases, logs with sensitive data, or a working proof of concept, do not post it publicly. Send it to <a href="mailto:cw@clench.net">cw@clench.net</a>.</p>
-
-      <h2>Lost seeds and passphrases</h2>
-      <p>Clench cannot recover lost recovery phrases, passphrases, private keys, or hardware-wallet secrets. Keep backups offline and test recovery before relying on a wallet.</p>
+      <p>Follow <a href="https://x.com/clenchwallet" target="_blank" rel="noopener noreferrer">@clenchwallet on X</a> for updates.</p>
     </div>

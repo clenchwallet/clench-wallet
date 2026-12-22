@@ -253,6 +253,16 @@ class PublishedSiteTests(unittest.TestCase):
         self.assertEqual(1, len(headers), "rendered headers differ between pages")
         self.assertEqual(1, len(footers), "rendered footers differ between pages")
 
+    def test_private_contact_form(self) -> None:
+        for page in self.pages.values():
+            self.assertNotIn("mailto:", page.lower())
+            self.assertNotIn("@clench.net", page.lower())
+        contact = self.pages["contact.html"]
+        self.assertIn('action="/contact.php" method="post"', contact)
+        self.assertIn("<!-- contact-feedback -->", contact)
+        self.assertIn('id="sent"', contact)
+        self.assertTrue((WEBSITE_ROOT / "public" / "contact.php").is_file())
+
     def test_only_external_web_navigation_opens_a_new_tab(self) -> None:
         site = urlsplit(self.config["base_url"]).hostname
         for output, parser in self.parsers.items():
