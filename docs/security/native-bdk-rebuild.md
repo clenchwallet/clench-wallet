@@ -1,21 +1,24 @@
 # BDK native security rebuild
 
-This maintenance change replaces BDK's three Android JNI libraries with a
-source build carrying Rustls 0.23.45. It does not reopen or complete the
-interrupted whole-product audit, publish a release, or resolve SQLCipher's
-separate vendor-source discrepancy.
+The 3.0.0-clench.2 revision rebuilds the three Android JNI libraries using
+the same upstream Kotlin wrapper, BDK source, manifests, Rust 1.94.0 and
+NDK 28.2.13676358. Historical evidence for 3.0.0-clench.1 is retained in
+the v0.3.36 source. The old Maven pins remain distinct.
 
 ## Exact scope
 
-| Input | Pinned value |
-| --- | --- |
-| BDK FFI upstream source | `cfb3418524d451ba8d1758f0ec27f8443740b422` (3.0.0) |
-| Original Kotlin bindings | Checksum-verified BDK Android 3.0.0 AAR, unchanged non-native entries |
-| Local Maven coordinate | `org.bitcoindevkit:bdk-android:3.0.0-clench.1` |
-| Android ABIs | `arm64-v8a`, `armeabi-v7a`, `x86_64` |
-| Rustls | 0.23.40 → 0.23.45 |
-| Anyhow | 1.0.102 → 1.0.103 |
-| Required transitive changes | rustls-webpki 0.103.14, aws-lc-rs 1.18.0, aws-lc-sys 0.44.0 |
+- BDK FFI 3.0.0: `cfb3418524d451ba8d1758f0ec27f8443740b422`.
+- Local coordinate: `org.bitcoindevkit:bdk-android:3.0.0-clench.2`.
+- ABIs: arm64-v8a, armeabi-v7a and x86_64. No changes to Kotlin bindings.
+- Android API for the JNI toolchain: 24. Application minimum API: 26.
+
+| Registry package | Previous Clench lock | This lock |
+| --- | --- | --- |
+| rustls (modern) | 0.23.45 | 0.23.46 |
+| rustls-webpki (modern) | 0.103.14 | 0.103.16 |
+| serde_json | 1.0.150 | 1.0.157 |
+| rustix | 1.1.4 | 1.1.6 |
+| tokio | 1.52.3 | 1.53.3 |
 
 The immutable original Cargo lock remains checked in. The separately named
 `upstream/bdk-ffi-3.0.0-clench-Cargo.lock` is the actual rebuild input. Its 198
@@ -62,12 +65,12 @@ remain required. Local tests do not substitute for those hosted release proofs.
 
 ## Advisory coverage retained
 
-Rustls and Anyhow are version-bound fixes, not new advisory exceptions. The
-remaining six legacy WebPKI 0.101.7 IDs are exact, short-lived source-call-path
-dispositions for the unused Esplora dependency, described in
-[the native review](native-cargo-review.md). Legacy code has not been removed or
-represented as patched. Unknown findings and changed inputs continue to block
-release.
+The five changes address published advisories without dropping any Cargo
+candidates. They do not patch the older Rustls/WebPKI used by minreq, the
+legacy root bundle or BDK's separate bundled SQLite. The host-only parser
+maintenance notice also remains. See [the scoped review](native-cargo-dispositions.md).
+Changed inputs, a new match, changed evidence or an expired review must block
+release. SQLCipher is separate from BDK's SQLite.
 
 The Maven SBOM records the unchanged wrapper's original 3.0.0 ancestry and AAR
 hash. Maven advisory checks query both that upstream identity and the local

@@ -18,13 +18,12 @@ are checked into the repository.
 - Upstream `release-smaller` profile; upstream source, `Cargo.toml`, enabled
   dependency features and UniFFI version are unchanged.
 
-The lock updates Rustls to **0.23.45** for RUSTSEC-2026-0285 and anyhow to
-**1.0.103** for RUSTSEC-2026-0190. Rustls's mandatory compatible modern webpki and
-AWS-LC dependency updates are included: webpki **0.103.14**, aws-lc-rs **1.18.0**,
-and aws-lc-sys **0.44.0**. These are the minimum versions required by the patched
-Rustls manifest, and Cargo's offline resolver validated the retained graph. The
-patched lock SHA-256 is
-`f75230c54970038d85db0dbb03529582fefdd8e6cf208fc65872d3344b36c4e2`.
+The local 3.0.0-clench.2 build updates exactly five registry packages
+from the previous Clench build: rustls 0.23.46, rustls-webpki 0.103.16,
+serde_json 1.0.157, rustix 1.1.6 and tokio 1.53.3. Anyhow stays at
+1.0.103, aws-lc-rs at 1.18.0 and aws-lc-sys at 0.44.0.
+The reviewed build lock SHA-256 is
+`1e4472321dd5dc7c53711788a6292f304f0731acf1156f7c668a9f723c24892a`.
 The legacy Rustls 0.21/webpki 0.101
 dependency is not silently migrated to a different major/minor API; its existing
 advisory dispositions remain separate from this maintenance change.

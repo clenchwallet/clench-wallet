@@ -70,7 +70,7 @@ new paths; see the v0.3.28 physical-evidence record.
 
 - Android Studio Ladybug or later
 - JDK 21
-- Android SDK 36
+- Android SDK Platform 37 (compile SDK)
 - Linux x86_64, Python 3.12+, curl, make, GCC, CMake, and Android NDK 28.2.13676358 for the
   checksum-pinned BDK native rebuild (Rust is installed into the build directory)
 
@@ -84,7 +84,7 @@ python3 -B scripts/native/prepare-bdk.py
 ```
 
 The debug APK will be at `app/build/outputs/apk/debug/app-debug.apk`.
-The local BDK `3.0.0-clench.1` artifact retains the upstream Kotlin bindings
+The local BDK `3.0.0-clench.2` artifact retains the upstream Kotlin bindings
 and replaces all three Android JNI libraries with the patched source build.
 Native inputs and build instructions are documented in
 [the reproducible-build guide](docs/release/reproducible-builds.md).

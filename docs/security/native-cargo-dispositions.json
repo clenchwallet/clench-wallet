@@ -1,15 +1,141 @@
 {
-  "schema_version": 1,
-  "owner_purl": "pkg:maven/org.bitcoindevkit/bdk-android@3.0.0-clench.1",
-  "owner_artifact_sha256": "f9605a9302e4d53706dc32a34771fc5281b93628c6b6b854353bd860a2273dc2",
-  "source_lock_sha256": "f75230c54970038d85db0dbb03529582fefdd8e6cf208fc65872d3344b36c4e2",
-  "application_sha256": "bf1fd28fd2f0b64eae4483b0675ce0cb47fa0f65f8cd5abafe4364767335a00d",
-  "reviewed_on": "2026-10-25",
-  "expires_on": "2026-11-08",
+  "application_sha256": "54930fa5996be98be3fef596a81df38ffbefeccf03b7662d3160e3e7c5e78c0c",
+  "entries": [
+    {
+      "advisory_sha256": "746f2e51ece2d8c823f45d92967e87b68abf8445e461fbbeacaf213e40493ecd",
+      "id": "RUSTSEC-2026-0374",
+      "purl": "pkg:cargo/basic-toml@0.1.10",
+      "reason": "Applicable unmaintained dependency: on the three Android targets basic-toml is used by the host askama_derive proc macro through UniFFI for build configuration. This is host maintenance debt; the package has not been removed or patched.",
+      "review_scope": "host_build_tool_only",
+      "status": "informational_unmaintained_reviewed"
+    },
+    {
+      "advisory_sha256": "41bfcad9cd214fb86fe181d38491b6905e0524c440b497230b19e1c7c7676958",
+      "id": "RUSTSEC-2026-0459",
+      "purl": "pkg:cargo/libsqlite3-sys@0.28.0",
+      "reason": "BDK uses the affected SQLite version. Reviewed production paths do not accept the untrusted database/WAL pair required by the advisory: seven BDK opens use private Android database paths, backup restores validated JSON records, database cloud and transfer restores are excluded, and the FileProvider shares cache exports only. Limited to intact Android sandbox isolation; not a patch or assurance for tampered private storage.",
+      "status": "not_affected_reviewed_call_path"
+    },
+    {
+      "advisory_sha256": "618f5df0622d59166bab25d1cee15147b98dc0bd90348935fb130f77dc3b07d5",
+      "id": "GHSA-82j2-j2ch-gfr8",
+      "purl": "pkg:cargo/rustls-webpki@0.101.7",
+      "reason": "Individually retained record associated with RUSTSEC-2026-0104. The verified Android graph routes this legacy dependency through minreq and Esplora. No production source constructs an Esplora client; the only native Electrum constructor instead receives a TCP loopback relay URL. The application provides no certificate revocation list to this WebPKI branch and does not invoke its CRL parsing.",
+      "status": "not_affected_reviewed_call_path"
+    },
+    {
+      "advisory_sha256": "0077f82e7ccde86e6f0f3c7659081c6f5287ce70062f68bb86080e9629131f9f",
+      "id": "GHSA-965h-392x-2mh5",
+      "purl": "pkg:cargo/rustls-webpki@0.101.7",
+      "reason": "Individually retained record associated with RUSTSEC-2026-0098. The verified Android graph routes this legacy dependency through minreq and Esplora. No production source constructs an Esplora client; the only native Electrum constructor instead receives a TCP loopback relay URL. No server certificate is passed through the affected URI-name constraint evaluation on this path.",
+      "status": "not_affected_reviewed_call_path"
+    },
+    {
+      "advisory_sha256": "5cff7d64cac82fcbac4b1fdf266703ea98e772a1c16bafa7c9be3f3fd063ae4c",
+      "id": "GHSA-xgp8-3hg3-c2mh",
+      "purl": "pkg:cargo/rustls-webpki@0.101.7",
+      "reason": "Individually retained record associated with RUSTSEC-2026-0099. The verified Android graph routes this legacy dependency through minreq and Esplora. No production source constructs an Esplora client; the only native Electrum constructor instead receives a TCP loopback relay URL. No server certificate reaches native wildcard-name constraint validation through this branch.",
+      "status": "not_affected_reviewed_call_path"
+    },
+    {
+      "advisory_sha256": "284db215d88b037e0d130bb510b36c047383e8dc26b121fa75b01aff0d4570d3",
+      "id": "RUSTSEC-2026-0098",
+      "purl": "pkg:cargo/rustls-webpki@0.101.7",
+      "reason": "The verified Android graph routes this legacy dependency through minreq and Esplora. No production source constructs an Esplora client; the only native Electrum constructor instead receives a TCP loopback relay URL. No server certificate is passed through the affected URI-name constraint evaluation on this path.",
+      "status": "not_affected_reviewed_call_path"
+    },
+    {
+      "advisory_sha256": "d012c9ae6486f484e459e41f5c8ab273d09bfc206fba9cef10b290aeea517929",
+      "id": "RUSTSEC-2026-0099",
+      "purl": "pkg:cargo/rustls-webpki@0.101.7",
+      "reason": "The verified Android graph routes this legacy dependency through minreq and Esplora. No production source constructs an Esplora client; the only native Electrum constructor instead receives a TCP loopback relay URL. No server certificate reaches native wildcard-name constraint validation through this branch.",
+      "status": "not_affected_reviewed_call_path"
+    },
+    {
+      "advisory_sha256": "5cf866fd63f4c62cd339170f0c64cb64593ea8c9699e1557f33920bcc90e41f5",
+      "id": "RUSTSEC-2026-0104",
+      "purl": "pkg:cargo/rustls-webpki@0.101.7",
+      "reason": "The verified Android graph routes this legacy dependency through minreq and Esplora. No production source constructs an Esplora client; the only native Electrum constructor instead receives a TCP loopback relay URL. The application provides no certificate revocation list to this WebPKI branch and does not invoke its CRL parsing.",
+      "status": "not_affected_reviewed_call_path"
+    },
+    {
+      "advisory_sha256": "0d6b92be3bb8115f490e0c96778216fe2ac22279ab0369dd3f1deb28a80745fb",
+      "id": "RUSTSEC-2026-0382",
+      "purl": "pkg:cargo/rustls-webpki@0.101.7",
+      "reason": "The verified Android graph routes this legacy dependency through minreq and Esplora. No production source constructs an Esplora client; the only native Electrum constructor instead receives a TCP loopback relay URL. This native certificate-validation branch does not decide upstream trust. Platform distrust policy and Android network tests are separately required.",
+      "status": "not_affected_reviewed_call_path"
+    },
+    {
+      "advisory_sha256": "31632671b9ab51adfde9ac0da39a65c93156a1f77780d8f68d38af25596b03bc",
+      "id": "GHSA-c8m5-c952-6cm4",
+      "purl": "pkg:cargo/rustls@0.21.12",
+      "reason": "Individually retained record associated with RUSTSEC-2026-0346. The verified Android graph routes this legacy dependency through minreq and Esplora. No production source constructs an Esplora client; the only native Electrum constructor instead receives a TCP loopback relay URL. No active client session from this branch is available for application session-value debug formatting.",
+      "status": "not_affected_reviewed_call_path"
+    },
+    {
+      "advisory_sha256": "3feded7794d03defe5debac566285a6980b2cae9aa3f979328b0e2ed2168e744",
+      "id": "GHSA-h2v8-394m-p7vv",
+      "purl": "pkg:cargo/rustls@0.21.12",
+      "reason": "Individually retained record associated with RUSTSEC-2026-0348. The verified Android graph routes this legacy dependency through minreq and Esplora. No production source constructs an Esplora client; the only native Electrum constructor instead receives a TCP loopback relay URL. The legacy client does not process TLS certificate-compression messages. This conclusion does not assume a version-range alias is absent.",
+      "status": "not_affected_reviewed_call_path"
+    },
+    {
+      "advisory_sha256": "89af38c5ade33e27de8c23afa8a60439ed892fe49bd9fefdeecdc657c695947f",
+      "id": "GHSA-w44r-93j7-qv28",
+      "purl": "pkg:cargo/rustls@0.21.12",
+      "reason": "Individually retained record associated with RUSTSEC-2026-0349. The verified Android graph routes this legacy dependency through minreq and Esplora. No production source constructs an Esplora client; the only native Electrum constructor instead receives a TCP loopback relay URL. The legacy client never negotiates TLS on any current production route, so the native handshake and associated per-host prediction state are not used.",
+      "status": "not_affected_reviewed_call_path"
+    },
+    {
+      "advisory_sha256": "2e57e1ec4b7f4c3fc17b316d9076ca396f1801b52cda0939e48df8f1283000af",
+      "id": "RUSTSEC-2026-0346",
+      "purl": "pkg:cargo/rustls@0.21.12",
+      "reason": "The verified Android graph routes this legacy dependency through minreq and Esplora. No production source constructs an Esplora client; the only native Electrum constructor instead receives a TCP loopback relay URL. No active client session from this branch is available for application session-value debug formatting.",
+      "status": "not_affected_reviewed_call_path"
+    },
+    {
+      "advisory_sha256": "68587dec489751e01a10025cf21e75e182787e008402d53a0f25b59e4a1cd5d6",
+      "id": "RUSTSEC-2026-0349",
+      "purl": "pkg:cargo/rustls@0.21.12",
+      "reason": "The verified Android graph routes this legacy dependency through minreq and Esplora. No production source constructs an Esplora client; the only native Electrum constructor instead receives a TCP loopback relay URL. The legacy client never negotiates TLS on any current production route, so the native handshake and associated per-host prediction state are not used.",
+      "status": "not_affected_reviewed_call_path"
+    },
+    {
+      "advisory_sha256": "186d20b5c75b2b488043d1efc46ed583f17cf97984d76a9bba86fb83a6c63165",
+      "id": "RUSTSEC-2026-0381",
+      "purl": "pkg:cargo/webpki-roots@0.25.4",
+      "reason": "The root bundle remains present. Its consumers are unused Esplora and the TLS branch of native Electrum. The sole production ElectrumClient uses only tcp://127.0.0.1 on a local relay. Upstream TLS uses the separate Android trust controls; no platform-wide root-clearing claim is made.",
+      "status": "not_affected_reviewed_call_path"
+    }
+  ],
   "evidence": [
     {
+      "path": "docs/security/android-emsign-distrust.md",
+      "sha256": "f200eea7529a37241d345130a674621f3247de44d4d44f7899a943460b85a129"
+    },
+    {
+      "path": "docs/security/native-assurance.md",
+      "sha256": "7e4d25730b858c83f101c59465b3d952eca1a701c5a93d31e3ec796ce7661196"
+    },
+    {
+      "path": "docs/security/native-bdk-rebuild.md",
+      "sha256": "ea9dba6ebd7b9f41a35bc7c40aede961a6b7c18863c9e58c64091665b4bfee24"
+    },
+    {
+      "path": "docs/security/native-c-review.md",
+      "sha256": "85c8cab5147c16dfaadf0aba23bdcfa3d8b8f607bae827b22a8a10a0e41f3491"
+    },
+    {
       "path": "docs/security/native-cargo-dispositions.md",
-      "sha256": "1ea99675b381c6e4e0ddecfefacfacacd6634024e4a66a090282126ec616e921"
+      "sha256": "6fc23ee59f32f3882a53e9111416a74b54ae29309d742f29a74f23cc18049a5b"
+    },
+    {
+      "path": "docs/security/native-cargo-review-2026-10-25.json",
+      "sha256": "bc70d5010b58648922000281ef1966f70b3af39b9fcfb48ba5ab8bb073c19caa"
+    },
+    {
+      "path": "docs/security/native-cargo-review-2026-12-22.json",
+      "sha256": "b3b90b725ec72c0ef3edbbac64a10a533f89a20d7b99993c8aa1d62c511429ea"
     },
     {
       "path": "docs/security/native-cargo-review.md",
@@ -17,7 +143,11 @@
     },
     {
       "path": "docs/security/native-dependencies.json",
-      "sha256": "61a84816f7f2e0c1a725a31780e2c83dfbc948ce0e89cccda70cef0f5af07af8"
+      "sha256": "b248aa1c339e9e9b48531b357f761b769ea90f503e9e03c1625749341aebde96"
+    },
+    {
+      "path": "docs/security/threat-model.md",
+      "sha256": "44d9182d68cfb018132cee0a96de42fe334306d4e4a220c25e3fd1b0e43686bb"
     },
     {
       "path": "docs/security/upstream/bdk-ffi-3.0.0-Cargo.lock",
@@ -25,157 +155,33 @@
     },
     {
       "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-Cargo.lock",
-      "sha256": "f75230c54970038d85db0dbb03529582fefdd8e6cf208fc65872d3344b36c4e2"
-    },
-    {
-      "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-provenance.json",
-      "sha256": "ae0bbde1de82c411ae61968354a411b2326c5ac09312de3faf1cef940323176a"
+      "sha256": "1e4472321dd5dc7c53711788a6292f304f0731acf1156f7c668a9f723c24892a"
     },
     {
       "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-abi-comparison.json",
       "sha256": "6288ceaae16aaee886f52b42d997abe108c8d80b0d71983da71b88f33ba2cb0d"
     },
     {
-      "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-runtime-linkage.json",
-      "sha256": "374d4d3251e2fb7d909138a5598ecbc7dc47e8acb8bf25c6c7ec7d30550d3001"
+      "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-packaging.json",
+      "sha256": "84e3380be0ee9ec97ec9c89ccc51064b6bdea102829d8cfcfd7e493191f0b11d"
+    },
+    {
+      "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-provenance.json",
+      "sha256": "a7882eaae9ed2be70a78d45e8fb1ec0e643b727cfd1cdbd490b506801faa15d2"
     },
     {
       "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-reproducibility.json",
-      "sha256": "e418bb23a4c066b8c977ccb70ec9601ccb86725e1c9c9c7ce64a60d91337006a"
+      "sha256": "bfadd5ab4a99285d75779dbc7cd0ed67787001b62f39f9e2b8173b65102da09f"
     },
     {
-      "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-packaging.json",
-      "sha256": "1e36efbcd14d7328b078a0cd39798d83b541a8af7d294de6b4bf90838885b5d0"
-    },
-    {
-      "path": "docs/security/native-cargo-review-2026-10-25.json",
-      "sha256": "bc70d5010b58648922000281ef1966f70b3af39b9fcfb48ba5ab8bb073c19caa"
-    },
-    {
-      "path": "docs/security/android-emsign-distrust.md",
-      "sha256": "f200eea7529a37241d345130a674621f3247de44d4d44f7899a943460b85a129"
+      "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-runtime-linkage.json",
+      "sha256": "7af935f7925f312ecc777f70feb98146e60921d80392c882f616a30967d1c7a2"
     }
   ],
-  "entries": [
-    {
-      "purl": "pkg:cargo/basic-toml@0.1.10",
-      "id": "RUSTSEC-2026-0374",
-      "status": "informational_unmaintained_reviewed",
-      "reason": "Reviewed 2026-10-25. The unmaintained condition genuinely applies. basic-toml parses pinned Askama configuration through host askama_derive procedural-macro expansion, not wallet or network input. This exact RustSec record is informational and alleges no parser exploit. Temporarily accept this host-tool maintenance debt; migrate the Askama/UniFFI build chain in a separately verified dependency update.",
-      "advisory_sha256": "746f2e51ece2d8c823f45d92967e87b68abf8445e461fbbeacaf213e40493ecd",
-      "review_scope": "host_build_tool_only"
-    },
-    {
-      "purl": "pkg:cargo/rustls-webpki@0.101.7",
-      "id": "GHSA-82j2-j2ch-gfr8",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The legacy Esplora client is not constructed by production code. Its minreq Rustls configuration is lazy and no application path enters that native TLS verifier. Affected code remains bundled; this is source-call-path exclusion, not a patched version. The reviewed minreq builder also has no CRL input or opt-in revocation configuration.",
-      "advisory_sha256": "618f5df0622d59166bab25d1cee15147b98dc0bd90348935fb130f77dc3b07d5"
-    },
-    {
-      "purl": "pkg:cargo/rustls-webpki@0.101.7",
-      "id": "GHSA-965h-392x-2mh5",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The legacy Esplora client is not constructed by production code. Its minreq Rustls configuration is lazy and no application path enters that native TLS verifier. Affected code remains bundled; this is source-call-path exclusion, not a patched version. URI name-constraint verification therefore has no reviewed application input path.",
-      "advisory_sha256": "0077f82e7ccde86e6f0f3c7659081c6f5287ce70062f68bb86080e9629131f9f"
-    },
-    {
-      "purl": "pkg:cargo/rustls-webpki@0.101.7",
-      "id": "GHSA-xgp8-3hg3-c2mh",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The legacy Esplora client is not constructed by production code. Its minreq Rustls configuration is lazy and no application path enters that native TLS verifier. Affected code remains bundled; this is source-call-path exclusion, not a patched version. Wildcard name-constraint verification therefore has no reviewed application input path.",
-      "advisory_sha256": "5cff7d64cac82fcbac4b1fdf266703ea98e772a1c16bafa7c9be3f3fd063ae4c"
-    },
-    {
-      "purl": "pkg:cargo/rustls-webpki@0.101.7",
-      "id": "RUSTSEC-2026-0098",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The legacy Esplora client is not constructed by production code. Its minreq Rustls configuration is lazy and no application path enters that native TLS verifier. Affected code remains bundled; this is source-call-path exclusion, not a patched version. URI name-constraint verification therefore has no reviewed application input path.",
-      "advisory_sha256": "284db215d88b037e0d130bb510b36c047383e8dc26b121fa75b01aff0d4570d3"
-    },
-    {
-      "purl": "pkg:cargo/rustls-webpki@0.101.7",
-      "id": "RUSTSEC-2026-0099",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The legacy Esplora client is not constructed by production code. Its minreq Rustls configuration is lazy and no application path enters that native TLS verifier. Affected code remains bundled; this is source-call-path exclusion, not a patched version. Wildcard name-constraint verification therefore has no reviewed application input path.",
-      "advisory_sha256": "d012c9ae6486f484e459e41f5c8ab273d09bfc206fba9cef10b290aeea517929"
-    },
-    {
-      "purl": "pkg:cargo/rustls-webpki@0.101.7",
-      "id": "RUSTSEC-2026-0104",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The legacy Esplora client is not constructed by production code. Its minreq Rustls configuration is lazy and no application path enters that native TLS verifier. Affected code remains bundled; this is source-call-path exclusion, not a patched version. The reviewed minreq builder also has no CRL input or opt-in revocation configuration.",
-      "advisory_sha256": "5cf866fd63f4c62cd339170f0c64cb64593ea8c9699e1557f33920bcc90e41f5"
-    },
-    {
-      "purl": "pkg:cargo/rustls-webpki@0.101.7",
-      "id": "RUSTSEC-2026-0382",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The legacy Esplora client is not constructed by production code. Its minreq Rustls configuration is lazy and no application path enters that native TLS verifier. Affected code remains bundled; this is source-call-path exclusion, not a patched version. The emSign compromise is real. This excludes only the native verifier path; active Android platform trust protection remains device/update-dependent and separately unverified.",
-      "advisory_sha256": "cafbdfea1bd1bea967afc279974b9544f1d5c9c8be87f27e941b171af0491190"
-    },
-    {
-      "purl": "pkg:cargo/rustls-webpki@0.103.14",
-      "id": "RUSTSEC-2026-0382",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The sole production BDK Electrum constructor receives controlled tcp://127.0.0.1 relay addresses. electrum-client selects native TLS only for ssl://, so this native TLS branch is not entered. Upstream TLS is handled separately by Java. The emSign compromise is real. This excludes only the native verifier path; active Android platform trust protection remains device/update-dependent and separately unverified.",
-      "advisory_sha256": "cafbdfea1bd1bea967afc279974b9544f1d5c9c8be87f27e941b171af0491190"
-    },
-    {
-      "purl": "pkg:cargo/rustls@0.21.12",
-      "id": "RUSTSEC-2026-0346",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The legacy Esplora client is not constructed by production code. Its minreq Rustls configuration is lazy and no application path enters that native TLS verifier. Affected code remains bundled; this is source-call-path exclusion, not a patched version. The reviewed constructors also use built-in session storage, not custom storage formatting secret-bearing session values.",
-      "advisory_sha256": "b62f3e96ead3ba67a04477ac7c41aa1d5ecbd1f62580090371310495aa246e2d"
-    },
-    {
-      "purl": "pkg:cargo/rustls@0.21.12",
-      "id": "RUSTSEC-2026-0349",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The legacy Esplora client is not constructed by production code. Its minreq Rustls configuration is lazy and no application path enters that native TLS verifier. Affected code remains bundled; this is source-call-path exclusion, not a patched version. The affected ServerHello/session-prediction operation requires a native TLS handshake. No claim of a patched version or post-quantum protection is made.",
-      "advisory_sha256": "06aa8136b73ebe1230d32fc9ac7a7a550c570d92083023e6aea15ac6d6f8a64c"
-    },
-    {
-      "purl": "pkg:cargo/rustls@0.23.45",
-      "id": "RUSTSEC-2026-0346",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The sole production BDK Electrum constructor receives controlled tcp://127.0.0.1 relay addresses. electrum-client selects native TLS only for ssl://, so this native TLS branch is not entered. Upstream TLS is handled separately by Java. The reviewed constructors also use built-in session storage, not custom storage formatting secret-bearing session values.",
-      "advisory_sha256": "b62f3e96ead3ba67a04477ac7c41aa1d5ecbd1f62580090371310495aa246e2d"
-    },
-    {
-      "purl": "pkg:cargo/rustls@0.23.45",
-      "id": "RUSTSEC-2026-0347",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The sole production BDK Electrum constructor receives controlled tcp://127.0.0.1 relay addresses. electrum-client selects native TLS only for ssl://, so this native TLS branch is not entered. Upstream TLS is handled separately by Java. The explicit ECH enablement required by this advisory is also absent from the reviewed native builder.",
-      "advisory_sha256": "9f3395f1a45f0b6ff713dc20b42480e0b79ae38bb2db8a71472ca0b8e06bc6cc"
-    },
-    {
-      "purl": "pkg:cargo/rustls@0.23.45",
-      "id": "RUSTSEC-2026-0348",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The sole production BDK Electrum constructor receives controlled tcp://127.0.0.1 relay addresses. electrum-client selects native TLS only for ssl://, so this native TLS branch is not entered. Upstream TLS is handled separately by Java. The nondefault Brotli certificate-decompression feature required by this advisory is not selected in the reviewed manifests/locked dependencies.",
-      "advisory_sha256": "692d232bf7eeda7e85bed514b2b267044f7b50c50efc42f52592742fda423396"
-    },
-    {
-      "purl": "pkg:cargo/rustls@0.23.45",
-      "id": "RUSTSEC-2026-0349",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The sole production BDK Electrum constructor receives controlled tcp://127.0.0.1 relay addresses. electrum-client selects native TLS only for ssl://, so this native TLS branch is not entered. Upstream TLS is handled separately by Java. The affected ServerHello/session-prediction operation requires a native TLS handshake. No claim of a patched version or post-quantum protection is made.",
-      "advisory_sha256": "06aa8136b73ebe1230d32fc9ac7a7a550c570d92083023e6aea15ac6d6f8a64c"
-    },
-    {
-      "purl": "pkg:cargo/tokio@1.52.3",
-      "id": "RUSTSEC-2026-0386",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. Tokio is a normal Kyoto dependency, not dev-only. Production code does not construct CbfNode or invoke its runtime; checked BDK/Kyoto/bip157/bip324 consumers do not invoke the affected AsyncFd constructors. Tokio TCP uses owned PollEvented event sources; signal internals directly register an owned Mio UnixStream, not AsyncFd. This excludes the specific reviewed descriptor-lifetime path, not all Tokio risks or bundled code.",
-      "advisory_sha256": "fa1273dfe899509bec01c75da43fadcb547d50e33e10a7a96ed5f6d87a379b36"
-    },
-    {
-      "purl": "pkg:cargo/webpki-roots@0.25.4",
-      "id": "RUSTSEC-2026-0381",
-      "status": "not_affected_reviewed_call_path",
-      "reason": "Reviewed 2026-10-25. The legacy Esplora client is not constructed by production code. Its minreq Rustls configuration is lazy and no application path enters that native TLS verifier. Affected code remains bundled; this is source-call-path exclusion, not a patched version. The sole production BDK Electrum constructor receives controlled tcp://127.0.0.1 relay addresses. electrum-client selects native TLS only for ssl://, so this native TLS branch is not entered. Upstream TLS is handled separately by Java. The emSign root really remains in the native bundle. The distinct active Android platform trust/blocklist issue remains open and is not cleared by this native disposition.",
-      "advisory_sha256": "996037a33067d56b4b254a55168f617fef3b41d290b6adbf25f874330c10cbd5"
-    }
-  ]
+  "expires_on": "2027-01-05",
+  "owner_artifact_sha256": "7dd1da504f2cc5f00a1b1556d0519a5c62bb488909d8b9714b8c389b3a8f00c8",
+  "owner_purl": "pkg:maven/org.bitcoindevkit/bdk-android@3.0.0-clench.2",
+  "reviewed_on": "2026-12-22",
+  "schema_version": 1,
+  "source_lock_sha256": "1e4472321dd5dc7c53711788a6292f304f0731acf1156f7c668a9f723c24892a"
 }

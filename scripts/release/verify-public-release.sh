@@ -72,10 +72,15 @@ with zipfile.ZipFile(pathlib.Path(os.environ['BUNDLE'], f'clench-{version}-relea
     packaged = {p:hashlib.sha256(apk.read(p)).hexdigest() for p in paths}
 lock = tomllib.loads(pathlib.Path('docs/security/upstream/bdk-ffi-3.0.0-clench-Cargo.lock').read_text())
 pairs = {(p['name'],p['version']) for p in lock['package']}
-for pair in [('rustls','0.23.45'),('anyhow','1.0.103'),('rustls-webpki','0.103.14'),('aws-lc-rs','1.18.0'),('aws-lc-sys','0.44.0')]:
-    if pair not in pairs:
-        raise SystemExit('Required patched dependency absent from fresh rebuild inputs')
-if ('rustls','0.23.40') in pairs or ('anyhow','1.0.102') in pairs:
+required = {('rustls','0.23.46'),('anyhow','1.0.103'),('rustls-webpki','0.103.16'),
+            ('aws-lc-rs','1.18.0'),('aws-lc-sys','0.44.0'),('rustix','1.1.6'),
+            ('serde_json','1.0.157'),('tokio','1.53.3')}
+superseded = {('rustls','0.23.40'),('anyhow','1.0.102'),('rustls','0.23.45'),
+              ('rustls-webpki','0.103.14'),('serde_json','1.0.150'),
+              ('rustix','1.1.4'),('tokio','1.52.3')}
+if not required.issubset(pairs):
+    raise SystemExit('Required patched dependency absent from fresh rebuild inputs')
+if superseded & pairs:
     raise SystemExit('Superseded dependency present')
 report = {'source_commit':os.environ['SOURCE_COMMIT'], 'packaged_bdk_sha256':packaged,
           'proof':'Fresh independent source/native/strict-Gradle rebuild matched raw unsigned APK and every signed APK ZIP entry.'}

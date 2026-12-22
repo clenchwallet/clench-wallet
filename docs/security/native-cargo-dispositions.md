@@ -1,5 +1,70 @@
 # Exact-candidate Cargo applicability dispositions
 
+## 0.3.37 candidate — 2026-12-22 UTC
+
+The [dated review](native-cargo-review-2026-12-22.json) binds this assessment
+to the new production inputs and the rebuilt BDK 3.0.0-clench.2 artifact.
+The previous review expired. Its evidence and dates do **not** authorize
+this release. Older sections below are historical.
+
+The pre-update Cargo query found 29 package/advisory pairs. The new lock
+updates exactly five packages, as listed in [the rebuild](native-bdk-rebuild.md).
+The same scanner queried all 198 registry candidates on the new inputs.
+It returned **15 package/advisory pairs**, not 15 independent vulnerabilities.
+No alias is dropped. This is a source and application-path assessment, not a
+claim of patched legacy libraries, complete C coverage or a clean binary.
+
+- **Seven WebPKI 0.101.7 matches.** GHSA-965h-392x-2mh5 / RUSTSEC-2026-0098,
+  GHSA-xgp8-3hg3-c2mh / RUSTSEC-2026-0099, GHSA-82j2-j2ch-gfr8 /
+  RUSTSEC-2026-0104 and RUSTSEC-2026-0382 cover certificate name constraints,
+  revocation-list processing and distrust policy. On all three Android targets,
+  this branch belongs to minreq through Esplora. No production source constructs
+  an Esplora client, passes it a URL, or submits certificates or CRLs to it.
+- **Five Rustls 0.21.12 matches.** GHSA-c8m5-c952-6cm4 / RUSTSEC-2026-0346,
+  GHSA-w44r-93j7-qv28 / RUSTSEC-2026-0349 and GHSA-h2v8-394m-p7vv are
+  assessed individually in the exact records. This branch also belongs to
+  minreq/Esplora. Production does not enter those native TLS handshakes,
+  certificate decompression or session formatting. Modern Rustls was updated
+  separately. No conclusion depends on treating a GHSA alias as a non-match.
+- **Root bundle 0.25.4 (RUSTSEC-2026-0381).** Both native Electrum and Esplora
+  depend on it. The only production ElectrumClient constructor receives a
+  locally built TCP loopback URL with retries disabled. ElectrumConnectionFactory
+  always creates a relay. The Java upstream connection, not a native Rustls
+  connection, implements any configured TLS. The reviewed Android distrust
+  control and network tests are separate requirements. The old root bundle
+  remains present.
+- **SQLite via libsqlite3-sys 0.28.0 (RUSTSEC-2026-0459).** The bundled
+  SQLite 3.45.0 is in the affected version range. Its BDK persistence code
+  **is used**. The scoped conclusion concerns the advisory's untrusted
+  database and companion WAL input, not the absence of SQLite. All seven
+  production Persister.newSqlite calls use per-wallet paths derived from
+  Context.getDatabasePath in BdkBitcoinRepository. BDK's store constructor
+  opens the supplied path. The app restores JSON records, not SQLite files
+  or WALs. Nonblank imported IDs must be unique and match
+  `[A-Za-z0-9_-]{1,128}` before use. The FileProvider exposes only cache
+  exports. The manifest disables backups, and pre-31 backup, cloud backup
+  and device-transfer rules all exclude the entire database domain.
+  Under the supported Android app-sandbox contract, these interfaces do not
+  accept an externally supplied database/WAL pair. This does not cover a
+  compromised app UID or OS, tampered private files, an OEM disregarding the
+  exclusions, or a future raw database import. Reassess before any storage or
+  restore change. Updating Room's SQLCipher does not patch this separate copy.
+  The fixed libsqlite3-sys 0.39.0 is outside rusqlite 0.31's 0.28 requirement;
+  a compatible upstream BDK storage migration remains desirable.
+- **basic-toml 0.1.10 (RUSTSEC-2026-0374).** This is an applicable
+  unmaintained-package notice. The three target dependency graphs show the
+  host Askama derive proc macro through UniFFI. It processes build configuration,
+  not wallet input. This is maintenance debt, not an unaffected disposition.
+
+Production source files under app/src are unchanged from v0.3.36. The
+production-input hash is new because dependencies, version and build inputs
+changed. The scan, exact public advisory records, dependency evidence and
+application source hashes are retained with the review. The interval ends
+2027-01-05 UTC. Any new or changed match, input, evidence, or expired review
+requires reassessment. The protected release checks must still verify the
+live records and the exact candidate. This assessment does not attest the
+release workflow, grant signer approval or replace device tests.
+
 ## Android trust correction delta — 2026-10-25
 
 The release preparation based on merged PR #107 (`07379ed04040d64589df09b60e62fd79c76fdb0f`)

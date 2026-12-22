@@ -1,0 +1,1 @@
+Updates SQLCipher and AndroidX SQLite, refreshes five dependencies in the native wallet libraries, and updates Guava, Hilt, Lifecycle and Kotlin libraries. The wallet schema and key format are unchanged. Android 8.0 or later is still supported.

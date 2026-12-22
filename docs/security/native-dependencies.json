@@ -415,29 +415,29 @@
       }
     },
     {
-      "artifact": "bdk-android-3.0.0-clench.1.aar",
-      "artifact_sha256": "f9605a9302e4d53706dc32a34771fc5281b93628c6b6b854353bd860a2273dc2",
+      "artifact": "bdk-android-3.0.0-clench.2.aar",
+      "artifact_sha256": "7dd1da504f2cc5f00a1b1556d0519a5c62bb488909d8b9714b8c389b3a8f00c8",
       "native_payloads": [
         {
-          "bytes": 14875472,
+          "bytes": 14879232,
           "path": "jni/arm64-v8a/libbdkffi.so",
-          "sha256": "ab0d68d7e90bb797becf9de58afc71ac72a5492445891b565d6d033be907db06"
+          "sha256": "a014bac88da0be87efe9e87aa9c0dff798f14c9edeaa4ae9c3908492d7532214"
         },
         {
-          "bytes": 10418596,
+          "bytes": 10411444,
           "path": "jni/armeabi-v7a/libbdkffi.so",
-          "sha256": "d956c1ddb0c8455203881f80477c5dc8873aa1561dfb3cbc062ee96e706c74f9"
+          "sha256": "c75dd100a3068afcfa640f5ee1d1a8edccb4e28f604fb08533ab94cfa95bfc4c"
         },
         {
-          "bytes": 13658608,
+          "bytes": 13662352,
           "path": "jni/x86_64/libbdkffi.so",
-          "sha256": "28f2760a500f4705b80469940d476063f7ba1c974f7b3612d6dacb8d3deb2ea6"
+          "sha256": "3d3e60f7f7befb8bfe30f40d81782405b8e76f52858fe06d7de244edd23ba376"
         }
       ],
-      "owner_purl": "pkg:maven/org.bitcoindevkit/bdk-android@3.0.0-clench.1",
+      "owner_purl": "pkg:maven/org.bitcoindevkit/bdk-android@3.0.0-clench.2",
       "source_dependency_assurance": "NOT_REVIEWED",
       "source_review": {
-        "advisory_disposition": "Rustls and anyhow patched in source-built JNI; six exact expiring legacy WebPKI call-path dispositions; not complete native clearance",
+        "advisory_disposition": "Five Cargo version updates. Legacy TLS/root bundle, bundled SQLite and a host-tool maintenance notice remain subject to exact, expiring review. Not complete native clearance.",
         "anyhow_source_disposition": {
           "date": "2026-09-16",
           "findings": "Rebuild lock upgrades anyhow 1.0.102 to the patched 1.0.103. Previous call-path exception removed.",
@@ -472,7 +472,7 @@
           "version": "3.45.0"
         },
         "c_advisory_review": "native-c-review.md",
-        "candidate_advisory_report": "native-cargo-review.md",
+        "candidate_advisory_report": "native-cargo-dispositions.md",
         "evidence": [
           {
             "sha256": "8e86d388a119564809fafa5fed1b851357f08d8a5cb03634ec6092aec074476a",
@@ -488,11 +488,11 @@
           },
           {
             "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-Cargo.lock",
-            "sha256": "f75230c54970038d85db0dbb03529582fefdd8e6cf208fc65872d3344b36c4e2"
+            "sha256": "1e4472321dd5dc7c53711788a6292f304f0731acf1156f7c668a9f723c24892a"
           },
           {
             "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-provenance.json",
-            "sha256": "ae0bbde1de82c411ae61968354a411b2326c5ac09312de3faf1cef940323176a"
+            "sha256": "a7882eaae9ed2be70a78d45e8fb1ec0e643b727cfd1cdbd490b506801faa15d2"
           },
           {
             "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-abi-comparison.json",
@@ -500,21 +500,21 @@
           },
           {
             "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-runtime-linkage.json",
-            "sha256": "374d4d3251e2fb7d909138a5598ecbc7dc47e8acb8bf25c6c7ec7d30550d3001"
+            "sha256": "7af935f7925f312ecc777f70feb98146e60921d80392c882f616a30967d1c7a2"
           },
           {
             "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-reproducibility.json",
-            "sha256": "e418bb23a4c066b8c977ccb70ec9601ccb86725e1c9c9c7ce64a60d91337006a"
+            "sha256": "bfadd5ab4a99285d75779dbc7cd0ed67787001b62f39f9e2b8173b65102da09f"
           },
           {
             "path": "docs/security/upstream/bdk-ffi-3.0.0-clench-packaging.json",
-            "sha256": "1e36efbcd14d7328b078a0cd39798d83b541a8af7d294de6b4bf90838885b5d0"
+            "sha256": "84e3380be0ee9ec97ec9c89ccc51064b6bdea102829d8cfcfd7e493191f0b11d"
           }
         ],
         "local_build": {
           "anyhow_version": "1.0.103",
           "base_lock_sha256": "8e86d388a119564809fafa5fed1b851357f08d8a5cb03634ec6092aec074476a",
-          "local_maven_version": "3.0.0-clench.1",
+          "local_maven_version": "3.0.0-clench.2",
           "lockfile": "docs/security/upstream/bdk-ffi-3.0.0-clench-Cargo.lock",
           "native_bdk_version": "3.0.0",
           "ndk_version": "28.2.13676358",
@@ -522,8 +522,12 @@
           "recipe": "scripts/native/build-bdk.py",
           "reproducibility_evidence": "docs/security/upstream/bdk-ffi-3.0.0-clench-reproducibility.json",
           "rust_version": "1.94.0",
-          "rustls_version": "0.23.45",
+          "rustix_version": "1.1.6",
+          "rustls_version": "0.23.46",
+          "rustls_webpki_version": "0.103.16",
+          "serde_json_version": "1.0.157",
           "source_archive_sha256": "629e3dc3f17050d500cafb71c17977f35bfaab5a947a3d6d082a7992bf784ec6",
+          "tokio_version": "1.53.3",
           "upstream_non_native_aar_bytes": "unchanged"
         },
         "remaining": "Maintain exact rebuilt input/output and advisory bindings. Complete native C advisory coverage, SQLCipher provenance, physical/OEM/hardware acceptance and whole-product audit remain separate.",
@@ -688,13 +692,133 @@
             "package": "wit-parser",
             "url": "https://static.crates.io/crates/wit-parser/wit-parser-0.244.0.crate",
             "version": "0.244.0"
+          },
+          {
+            "archive_sha256": "d661e0f57be36a5c14c48f78d09011e67e0cb618f269cca9f2fd8d15b68c46ac",
+            "bytes": 63648,
+            "files": 31,
+            "package": "askama_derive",
+            "url": "https://static.crates.io/crates/askama_derive/askama_derive-0.13.1.crate",
+            "version": "0.13.1"
+          },
+          {
+            "archive_sha256": "ba62675e8242a4c4e806d12f11d136e626e6c8361d6b829310732241652a178a",
+            "bytes": 50648,
+            "files": 180,
+            "package": "basic-toml",
+            "url": "https://static.crates.io/crates/basic-toml/basic-toml-0.1.10.crate",
+            "version": "0.1.10"
+          },
+          {
+            "archive_sha256": "c290eff038799a8ac0c5a82b6160a9ca456baa299a6f22b262c771342d2846c0",
+            "bytes": 107319,
+            "files": 32,
+            "package": "bdk_chain",
+            "url": "https://static.crates.io/crates/bdk_chain/bdk_chain-0.23.3.crate",
+            "version": "0.23.3"
+          },
+          {
+            "archive_sha256": "83986307ea92997c3d051e8c306af8115a05add601e22acb7c1903008e6b614e",
+            "bytes": 30028,
+            "files": 12,
+            "package": "bdk_esplora",
+            "url": "https://static.crates.io/crates/bdk_esplora/bdk_esplora-0.22.2.crate",
+            "version": "0.22.2"
+          },
+          {
+            "archive_sha256": "67f3c4f9526d22374fca5b7ff1d6bf8d921ab56db2dac8df66a2c5561b31d4ef",
+            "bytes": 268838,
+            "files": 80,
+            "package": "bdk_wallet",
+            "url": "https://static.crates.io/crates/bdk_wallet/bdk_wallet-3.0.0.crate",
+            "version": "3.0.0"
+          },
+          {
+            "archive_sha256": "1970c5d7bd9de6d4041cbfc3e46faa3e85fe7efcea2b0eb06750d3ae1ef577b7",
+            "bytes": 57256,
+            "files": 34,
+            "package": "electrum-client",
+            "url": "https://static.crates.io/crates/electrum-client/electrum-client-0.25.0.crate",
+            "version": "0.25.0"
+          },
+          {
+            "archive_sha256": "b838eba278d213a8beaf485bd313fd580ca4505a00d5871caeb1457c55322cae",
+            "bytes": 152252,
+            "files": 62,
+            "package": "rusqlite",
+            "url": "https://static.crates.io/crates/rusqlite/rusqlite-0.31.0.crate",
+            "version": "0.31.0"
+          },
+          {
+            "archive_sha256": "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa",
+            "bytes": 426484,
+            "files": 332,
+            "package": "rustix",
+            "url": "https://static.crates.io/crates/rustix/rustix-1.1.6.crate",
+            "version": "1.1.6"
+          },
+          {
+            "archive_sha256": "3f56a14d1f48b391359b22f731fd4bd7e43c97f3c50eee276f3aa09c94784d3e",
+            "bytes": 285674,
+            "files": 134,
+            "package": "rustls",
+            "url": "https://static.crates.io/crates/rustls/rustls-0.21.12.crate",
+            "version": "0.21.12"
+          },
+          {
+            "archive_sha256": "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf",
+            "bytes": 386227,
+            "files": 119,
+            "package": "rustls",
+            "url": "https://static.crates.io/crates/rustls/rustls-0.23.46.crate",
+            "version": "0.23.46"
+          },
+          {
+            "archive_sha256": "8b6275d1ee7a1cd780b64aca7726599a1dbc893b1e64144529e55c3c2f745765",
+            "bytes": 168808,
+            "files": 250,
+            "package": "rustls-webpki",
+            "url": "https://static.crates.io/crates/rustls-webpki/rustls-webpki-0.101.7.crate",
+            "version": "0.101.7"
+          },
+          {
+            "archive_sha256": "4443b1b6d39d7c663139942cc4558262562d2c84123bb6282ef177009ca8b281",
+            "bytes": 89984,
+            "files": 36,
+            "package": "rustls-webpki",
+            "url": "https://static.crates.io/crates/rustls-webpki/rustls-webpki-0.103.16.crate",
+            "version": "0.103.16"
+          },
+          {
+            "archive_sha256": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
+            "bytes": 160492,
+            "files": 91,
+            "package": "serde_json",
+            "url": "https://static.crates.io/crates/serde_json/serde_json-1.0.157.crate",
+            "version": "1.0.157"
+          },
+          {
+            "archive_sha256": "ce3335fa71841cda333a58d7615b03901380ecf09d59b3296d21f8bbac0dde4e",
+            "bytes": 933090,
+            "files": 564,
+            "package": "tokio",
+            "url": "https://static.crates.io/crates/tokio/tokio-1.53.3.crate",
+            "version": "1.53.3"
+          },
+          {
+            "archive_sha256": "5f20c57d8d7db6d3b86154206ae5d8fba62dd39573114de97c2cb0578251f8e1",
+            "bytes": 253559,
+            "files": 15,
+            "package": "webpki-roots",
+            "url": "https://static.crates.io/crates/webpki-roots/webpki-roots-0.25.4.crate",
+            "version": "0.25.4"
           }
         ]
       }
     }
   ],
   "coverage": "native payload identity only; upstream source graph and advisory review required",
-  "lockfile_sha256": "439627aae5d09f9349cb32f531424524f2dd8994fb2fb4caed643041e309db8d",
+  "lockfile_sha256": "7e54623e28090568f10eff1555dbb34ff127486e72c3334dbefa88fa21cc11a8",
   "schemaVersion": 1,
-  "verification_metadata_sha256": "966751e1db051ce387264d45d4a1b10e117c9560fe2112dba25f9b75a7a3cd25"
+  "verification_metadata_sha256": "52dc53962ed140d759cf7ff14ce9923079d14a6b3d490c5379ecad59ae4d4e06"
 }

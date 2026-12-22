@@ -2,7 +2,7 @@
 
 This harness proves that an exact BDK Android 2.3.1 Clench debug APK can create a
 production-shaped Testnet3 wallet with deterministic, synthetic offline graph state and that an
-exact BDK Android 3.0.0-clench.1 APK can replace it with `adb install -r`, load the same Room row and BDK
+exact BDK Android 3.0.0-clench.2 APK can replace it with `adb install -r`, load the same Room row and BDK
 SQLite file through Clench's production repository, and preserve public wallet identity and graph
 state across two separate BDK 3 instrumentation processes.
 

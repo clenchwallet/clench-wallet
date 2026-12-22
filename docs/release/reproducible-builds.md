@@ -26,7 +26,7 @@ signature records are forbidden rather than excluded.
 
 - Runner image: Ubuntu 24.04.
 - JDK: Temurin 21.
-- Android SDK: compile SDK 36.
+- Android SDK: compile SDK 37, target SDK 35, minimum SDK 26.
 - Android Gradle Plugin and plugins: `gradle/libs.versions.toml`.
 - Gradle distribution and SHA-256: `gradle/wrapper/gradle-wrapper.properties`.
 - Gradle wrapper JAR: GitHub-hosted wrapper validation in every build/fuzz/release lane.
@@ -42,10 +42,10 @@ The build and independent verifier also query the official OSV batch API for eve
 
 ## Source-built BDK prerequisite
 
-The app selects `org.bitcoindevkit:bdk-android:3.0.0-clench.1`. Its Java/Kotlin
+The app selects `org.bitcoindevkit:bdk-android:3.0.0-clench.2`. Its Java/Kotlin
 bindings remain those of the checksum-pinned upstream 3.0.0 AAR, while the three
 JNI libraries (`arm64-v8a`, `armeabi-v7a`, `x86_64`) are rebuilt from the pinned
-BDK source with the reviewed Rustls update. The upstream inputs remain retained
+BDK source with the reviewed Cargo lock. The upstream inputs remain retained
 for comparison; the Clench coordinate identifies the modified native artifact.
 
 Before any ordinary Gradle build in a fresh clone, install the pinned NDK and

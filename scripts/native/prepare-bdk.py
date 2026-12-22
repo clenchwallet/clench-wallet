@@ -14,7 +14,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = "3.0.0-clench.1"
+VERSION = "3.0.0-clench.2"
 BASE = "bdk-android-3.0.0"
 ABIS = ("arm64-v8a", "armeabi-v7a", "x86_64")
 PINS = {

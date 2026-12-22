@@ -29,7 +29,7 @@ def load_purls(sbom_path: Path) -> list[str]:
     for component in components:
         purl = component["purl"]
         if purl.startswith("pkg:maven/org.bitcoindevkit/bdk-android@") and "-clench" in purl:
-            if purl != "pkg:maven/org.bitcoindevkit/bdk-android@3.0.0-clench.1":
+            if purl != "pkg:maven/org.bitcoindevkit/bdk-android@3.0.0-clench.2":
                 raise SystemExit("Unrecognized rebuilt BDK coordinate: upstream advisory mapping is required")
             expected_ancestor = {
                 "type": "library",

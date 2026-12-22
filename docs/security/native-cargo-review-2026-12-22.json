@@ -1,0 +1,1873 @@
+{
+  "advisory_documents": {
+    "GHSA-82j2-j2ch-gfr8": {
+      "affected": [
+        {
+          "database_specific": {
+            "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/04/GHSA-82j2-j2ch-gfr8/GHSA-82j2-j2ch-gfr8.json"
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls-webpki",
+            "purl": "pkg:cargo/rustls-webpki"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "0.103.13"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        },
+        {
+          "database_specific": {
+            "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/04/GHSA-82j2-j2ch-gfr8/GHSA-82j2-j2ch-gfr8.json"
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls-webpki",
+            "purl": "pkg:cargo/rustls-webpki"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.104.0-alpha.1"
+                },
+                {
+                  "fixed": "0.104.0-alpha.7"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "CVE-2026-93599",
+        "RUSTSEC-2026-0104"
+      ],
+      "database_specific": {
+        "cwe_ids": [
+          "CWE-125"
+        ],
+        "github_reviewed": true,
+        "github_reviewed_at": "2026-04-24T16:20:17Z",
+        "nvd_published_at": null,
+        "severity": "HIGH"
+      },
+      "details": "### Summary\n\n`bit_string_flags()` in `src/der.rs` panics with an index-out-of-bounds when given a BIT STRING whose content is exactly `[0x00]` (one byte: zero padding bits, zero data bytes). This is reachable through the public API `BorrowedCertRevocationList::from_der()` via the `issuingDistributionPoint` CRL extension.\n\n**Precondition**: CRL checking is opt-in in rustls-webpki. This vulnerability affects only applications that explicitly pass `RevocationOptions` to `verify_for_usage()` and load CRL bytes from a source the attacker can influence. The default rustls configuration (no `RevocationOptions`) is not affected.\n\n> **AI disclosure**: This report was prepared with AI assistance (Claude). The vulnerability was discovered by differential fuzzing against a formally-verified Rust oracle. All technical claims have been independently verified against the live source code before submission.\n\n### Details\n`bit_string_flags()` in `src/der.rs` reads the content of named-bit BIT\nSTRINGs (KeyUsage, ReasonFlags, etc.). Its input guard:\n\n```rust\nif padding_bits > 7 || (raw_bits.is_empty() && padding_bits != 0) {\n    return Err(Error::BadDer);\n}\nlet last_byte = raw_bits[raw_bits.len() - 1];  // \u2190 crash\n```\nmisses the case `padding_bits == 0 && raw_bits.is_empty()`.\nWhen a BIT STRING has content `[0x00]`  (one padding-bits byte set to zero, no data bytes):\n- padding_bits = 0x00 \u2014 passes the > 7 check \u2713\n- raw_bits = [] \u2014 passes is_empty() && != 0 check \u2713 (because 0 != 0 is false)\n- raw_bits.len() - 1 = 0usize - 1 = underflow \u2192 usize::MAX\n- raw_bits[usize::MAX] \u2192 panic\n\n\nDebug:   thread 'main' panicked: attempt to subtract with overflow\nRelease: thread 'main' panicked: index out of bounds: the len is 0\n         but the index is 18446744073709551615\n\n### PoC\nCargo.toml:\n```\n[dependencies]\nrustls-webpki = \"0.102.8\"   # also reproduces on 0.103.12\n```\nsrc/main.rs:\n```\nfn main() {\n    let crl: &[u8] = &[\n        0x30, 0x65, 0x30, 0x50, 0x02, 0x01, 0x01, 0x30, 0x0d, 0x06, 0x09,\n        0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0b, 0x05, 0x00,\n        0x30, 0x0c, 0x31, 0x0a, 0x30, 0x08, 0x06, 0x03, 0x55, 0x04, 0x03,\n        0x13, 0x01, 0x41, 0x17, 0x0d, 0x32, 0x30, 0x30, 0x31, 0x30, 0x31,\n        0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x5a, 0x17, 0x0d, 0x32, 0x31,\n        0x30, 0x31, 0x30, 0x31, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x5a,\n        0xa0, 0x10, 0x30, 0x0e, 0x30, 0x0c, 0x06, 0x03, 0x55, 0x1d, 0x1c,\n        0x04, 0x05, 0x30, 0x03, 0x83, 0x01, 0x00, 0x30, 0x0d, 0x06, 0x09,\n        0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0b, 0x05, 0x00,\n        0x03, 0x02, 0x00, 0x00,\n    ];\n    // Panics \u2014 never returns\n    let _ = webpki::BorrowedCertRevocationList::from_der(crl);\n}\n```\noutput:\n```\nthread 'main' panicked at src/der.rs:...\nindex out of bounds: the len is 0 but the index is 18446744073709551615\n```\n#### Trigger\n```\na0 10            -- cRLExtensions [0] EXPLICIT\n  30 0e          -- SEQUENCE OF Extension\n    30 0c        -- Extension SEQUENCE\n      06 03 55 1d 1c   -- OID 2.5.29.28 (id-ce-issuingDistributionPoint)\n      04 05            -- OCTET STRING (extnValue)\n        30 03          -- IssuingDistributionPoint SEQUENCE\n          83 01 00     -- [3] onlySomeReasons: BIT STRING, len=1, content=0x00\n                       --   padding_bits=0, data=[]  \u2190 TRIGGER\n```\n\n\n### Impact\n- Who is affected: \nApplications that (1) use rustls-webpki with CRL\nrevocation checking explicitly enabled via RevocationOptions, and (2)\nload CRL bytes from a source an attacker can influence.\n- Attack paths:\n    - mTLS server (most realistic): An attacker obtains any certificate from a CA that permits custom CDP URLs \u2014 common in enterprise PKI. They set the CDP to a server they control, serve the 103-byte crafted CRL, and connect to the target. The server fetches the attacker's CRL during the handshake and panics. No MITM required.\n    - TLS client with server-cert CRL checking: An attacker who can MITM an HTTP CRL distribution point (ARP/DNS poisoning on a local network) serves the crafted CRL in place of the legitimate one.",
+      "id": "GHSA-82j2-j2ch-gfr8",
+      "modified": "2026-09-19T03:55:33.412079637Z",
+      "published": "2026-04-24T16:20:17Z",
+      "references": [
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/webpki/security/advisories/GHSA-82j2-j2ch-gfr8"
+        },
+        {
+          "type": "PACKAGE",
+          "url": "https://github.com/rustls/webpki"
+        },
+        {
+          "type": "WEB",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0104.html"
+        }
+      ],
+      "schema_version": "1.9.0",
+      "severity": [
+        {
+          "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+          "type": "CVSS_V3"
+        }
+      ],
+      "summary": "rustls-webpki: Denial of service via panic on malformed CRL BIT STRING"
+    },
+    "GHSA-965h-392x-2mh5": {
+      "affected": [
+        {
+          "database_specific": {
+            "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/04/GHSA-965h-392x-2mh5/GHSA-965h-392x-2mh5.json"
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls-webpki",
+            "purl": "pkg:cargo/rustls-webpki"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.101.0"
+                },
+                {
+                  "fixed": "0.103.12"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        },
+        {
+          "database_specific": {
+            "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/04/GHSA-965h-392x-2mh5/GHSA-965h-392x-2mh5.json"
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls-webpki",
+            "purl": "pkg:cargo/rustls-webpki"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.104.0-alpha.1"
+                },
+                {
+                  "fixed": "0.104.0-alpha.6"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "CVE-2026-93600",
+        "RUSTSEC-2026-0098"
+      ],
+      "database_specific": {
+        "cwe_ids": [
+          "CWE-295"
+        ],
+        "github_reviewed": true,
+        "github_reviewed_at": "2026-04-16T21:16:22Z",
+        "nvd_published_at": null,
+        "severity": "LOW"
+      },
+      "details": "Name constraints for URI names were ignored and therefore accepted.\n\nNote this library does not provide an API for asserting URI names, and URI name constraints are otherwise not implemented.  URI name constraints are now rejected unconditionally.\n\nSince name constraints are restrictions on otherwise properly-issued certificates, this bug is reachable only after signature verification and requires misissuance to exploit.",
+      "id": "GHSA-965h-392x-2mh5",
+      "modified": "2026-09-19T03:55:32.245575348Z",
+      "published": "2026-04-16T21:16:22Z",
+      "references": [
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/webpki/security/advisories/GHSA-965h-392x-2mh5"
+        },
+        {
+          "type": "PACKAGE",
+          "url": "https://github.com/rustls/webpki"
+        },
+        {
+          "type": "WEB",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0098.html"
+        }
+      ],
+      "schema_version": "1.9.0",
+      "severity": [
+        {
+          "score": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:N/I:L/A:N",
+          "type": "CVSS_V3"
+        }
+      ],
+      "summary": "webpki: Name constraints for URI names were incorrectly accepted"
+    },
+    "GHSA-c8m5-c952-6cm4": {
+      "affected": [
+        {
+          "database_specific": {
+            "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/10/GHSA-c8m5-c952-6cm4/GHSA-c8m5-c952-6cm4.json"
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "0.23.46"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        },
+        {
+          "database_specific": {
+            "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/10/GHSA-c8m5-c952-6cm4/GHSA-c8m5-c952-6cm4.json"
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.24.0-dev.1"
+                },
+                {
+                  "fixed": "0.24.0-dev.2"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "CVE-2026-123609",
+        "RUSTSEC-2026-0346"
+      ],
+      "database_specific": {
+        "cwe_ids": [
+          "CWE-212"
+        ],
+        "github_reviewed": true,
+        "github_reviewed_at": "2026-10-27T16:08:47Z",
+        "nvd_published_at": null,
+        "severity": "MODERATE"
+      },
+      "details": "### Summary\n\nFormatting a client session value with Debug exposes its TLS 1.2 master secret or TLS 1.3 resumption PSK. A custom session store that logs these values can disclose keys to readers of the logs. Ordinary connection and built-in cache diagnostics remain redacted, and the session-store interface already warns that its values are sensitive.\n\n### Details\n\nDerived formatters traverse the session's secret-bearing fields. This conflicts with the project's explicit [key-material redaction policy](https://github.com/rustls/rustls/blob/99f2358cae2954837dbb866faf6727de75489ab9/SECURITY.md#boundary-public-api).\n\n### Proof of concept\n\nCustom `ClientSessionStore` implementations could leak secret data by using the provided `Tls12ClientSessionValue` or `Tls13ClientSessionValue` in a way that triggers its implementation of the `Debug` trait.\n\n### Impact\n\nSuch store implementations could leak the master secret for the TLS connection.\n\n### Acknowledgement\nThanks to OpenAI [OutboundDisclosures@openai.com](mailto:OutboundDisclosures@openai.com) for the disclosure.",
+      "id": "GHSA-c8m5-c952-6cm4",
+      "modified": "2026-11-08T10:55:36.514447652Z",
+      "published": "2026-10-27T16:08:47Z",
+      "references": [
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/security/advisories/GHSA-c8m5-c952-6cm4"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/pull/3299"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/pull/3354"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/commit/dcdb9464d376f45f42a94a5f837cda1506449f23"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/commit/f5f7bf5078a7edcbd81a9e82a97f2bd14dc1c855"
+        },
+        {
+          "type": "PACKAGE",
+          "url": "https://github.com/rustls/rustls"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/releases/tag/v/0.23.46"
+        },
+        {
+          "type": "WEB",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0346.html"
+        }
+      ],
+      "schema_version": "1.9.2",
+      "severity": [
+        {
+          "score": "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:H/I:N/A:N",
+          "type": "CVSS_V3"
+        }
+      ],
+      "summary": "Rustls: Session Debug formatting exposes TLS master secrets and resumption PSKs"
+    },
+    "GHSA-h2v8-394m-p7vv": {
+      "affected": [
+        {
+          "database_specific": {
+            "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/10/GHSA-h2v8-394m-p7vv/GHSA-h2v8-394m-p7vv.json"
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "0.23.46"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        },
+        {
+          "database_specific": {
+            "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/10/GHSA-h2v8-394m-p7vv/GHSA-h2v8-394m-p7vv.json"
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.24.0-dev.1"
+                },
+                {
+                  "fixed": "0.24.0-dev.2"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "CVE-2026-123610",
+        "RUSTSEC-2026-0348"
+      ],
+      "database_specific": {
+        "cwe_ids": [
+          "CWE-770"
+        ],
+        "github_reviewed": true,
+        "github_reviewed_at": "2026-10-27T16:08:36Z",
+        "nvd_published_at": null,
+        "severity": "LOW"
+      },
+      "details": "### Summary\n\nThe built-in (but disabled by default) Brotli certificate decoder bounds the output buffer but accepts an input-selected history window. A header of five bytes can specify a 1 GiB window allocation. A peer can abort a process whose allocator cannot satisfy that request. A client must enable Brotli and connect to the peer; a server must enable Brotli and request a client certificate. Neither direction requires a trusted attacker certificate.\n\n### Details\n\nrustls calls `BrotliDecompress` which enables Brotli's large-window extension. rustls applies a limit to certificates, but this applies to the decompressed result, and not to any internal allocations the process requires.\n\n### Impact\n\nClient applications that enable the `brotli` feature will be vulnerable to malicious servers. Server applications that enable the `brotli` feature and enable client authentication will be vulnerable to malicious clients.\n\nPotential for denial of service due to memory exhaustion from peers sending malicious Brotli-encoded certificates, for applications that enable Brotli decompression.\n\n### Acknowledgement\nThanks to OpenAI [OutboundDisclosures@openai.com](mailto:OutboundDisclosures@openai.com) for the disclosure.",
+      "id": "GHSA-h2v8-394m-p7vv",
+      "modified": "2026-11-08T10:55:59.261359726Z",
+      "published": "2026-10-27T16:08:36Z",
+      "references": [
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/security/advisories/GHSA-h2v8-394m-p7vv"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/pull/3297"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/pull/3354"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/commit/1aa987af37d0d79b98781d345895ac0059ce345c"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/commit/402b7b78b7ae87d59e19cf07ee07f3fc19e6537e"
+        },
+        {
+          "type": "PACKAGE",
+          "url": "https://github.com/rustls/rustls"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/releases/tag/v/0.23.46"
+        },
+        {
+          "type": "WEB",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0348.html"
+        }
+      ],
+      "schema_version": "1.9.2",
+      "severity": [
+        {
+          "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L",
+          "type": "CVSS_V3"
+        }
+      ],
+      "summary": "Rustls: Brotli certificate decompression can allocate an attacker-controlled amount of memory up to 1 GiB before authentication."
+    },
+    "GHSA-w44r-93j7-qv28": {
+      "affected": [
+        {
+          "database_specific": {
+            "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/10/GHSA-w44r-93j7-qv28/GHSA-w44r-93j7-qv28.json"
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "0.23.46"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        },
+        {
+          "database_specific": {
+            "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/10/GHSA-w44r-93j7-qv28/GHSA-w44r-93j7-qv28.json"
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.24.0-dev.1"
+                },
+                {
+                  "fixed": "0.24.0-dev.2"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "CVE-2026-123611",
+        "RUSTSEC-2026-0349"
+      ],
+      "database_specific": {
+        "cwe_ids": [
+          "CWE-757"
+        ],
+        "github_reviewed": true,
+        "github_reviewed_at": "2026-10-27T16:08:54Z",
+        "nvd_published_at": null,
+        "severity": "LOW"
+      },
+      "details": "## Summary\n\nThe client records the server-selected key-exchange group per server name when it processes the ServerHello, before the server is authenticated. A network attacker can answer one connection attempt for a target name with a ServerHello that selects X25519 and close the connection. Later ClientHellos for that name carry one X25519 share while supported_groups still lists X25519MLKEM768 first. If the server accepts that share instead of sending a HelloRetryRequest, the handshake completes with classical key exchange only and no error.\n\nAn attacker that answers one connection attempt for the target name with a ServerHello selecting X25519 changes every later ClientHello of that client for that name, for as long as the entry stays in the store. No certificate or completed handshake is needed: it parses the ClientHello, sends the ServerHello, and closes.\n\nTLS 1.3 transcript binding stops an on-path attacker from editing the ClientHello of one connection. It does not stop the attacker from steering the client's prediction state beforehand, because that state is written from an unauthenticated message.\n\n## What does not trigger it\n\n- Servers that send a HelloRetryRequest. The connection stays hybrid and costs one extra round trip.\n- A client configuration with resumption disabled: nothing is stored.\n- A different server name: the record is per name.\n\n## Impact\n\nIf the genuine server picks the group for which a share is present, instead of sending a HelloRetryRequest for its preferred hybrid group, the handshake completes with classical key exchange only, between two peers that both support the hybrid group. No error is raised. The confidentiality of recorded sessions against a future quantum adversary is lost for those connections (harvest now, decrypt later). There is no key compromise and no authentication bypass.\n\nNote that this behaviour is discussed at length in [draft-ietf-tls-key-share-prediction](https://www.ietf.org/archive/id/draft-ietf-tls-key-share-prediction-01.html#name-security-considerations) so the actual security impact is largely down to a server policy decision.",
+      "id": "GHSA-w44r-93j7-qv28",
+      "modified": "2026-11-08T10:55:46.312019109Z",
+      "published": "2026-10-27T16:08:54Z",
+      "references": [
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/security/advisories/GHSA-w44r-93j7-qv28"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/pull/3355"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/commit/8fa0dc5d517a63411ad1e528249bdf5b098ae5e4"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/commit/f04804fa13341a9b1dc02b5d1dd8a746f2c4b7fb"
+        },
+        {
+          "type": "PACKAGE",
+          "url": "https://github.com/rustls/rustls"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/releases/tag/v/0.23.46"
+        },
+        {
+          "type": "WEB",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0349.html"
+        }
+      ],
+      "schema_version": "1.9.2",
+      "severity": [
+        {
+          "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N",
+          "type": "CVSS_V3"
+        }
+      ],
+      "summary": "rustls: An unauthenticated ServerHello poisons the per-name key-exchange record, so later ClientHellos carry only a classical X25519 share"
+    },
+    "GHSA-xgp8-3hg3-c2mh": {
+      "affected": [
+        {
+          "database_specific": {
+            "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/04/GHSA-xgp8-3hg3-c2mh/GHSA-xgp8-3hg3-c2mh.json"
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls-webpki",
+            "purl": "pkg:cargo/rustls-webpki"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.101.0"
+                },
+                {
+                  "fixed": "0.103.12"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        },
+        {
+          "database_specific": {
+            "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/04/GHSA-xgp8-3hg3-c2mh/GHSA-xgp8-3hg3-c2mh.json"
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls-webpki",
+            "purl": "pkg:cargo/rustls-webpki"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.104.0-alpha.1"
+                },
+                {
+                  "fixed": "0.104.0-alpha.6"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "CVE-2026-93601",
+        "RUSTSEC-2026-0099"
+      ],
+      "database_specific": {
+        "cwe_ids": [
+          "CWE-295"
+        ],
+        "github_reviewed": true,
+        "github_reviewed_at": "2026-04-16T21:17:12Z",
+        "nvd_published_at": null,
+        "severity": "LOW"
+      },
+      "details": "Permitted subtree name constraints for DNS names were accepted for certificates asserting a wildcard name.\n\nThis was incorrect because, given a name constraint of `accept.example.com`, `*.example.com` could feasibly allow a name of `reject.example.com` which is outside the constraint.\nThis is very similar to [CVE-2025-61727](https://go.dev/issue/76442).\n\nSince name constraints are restrictions on otherwise properly-issued certificates, this bug is reachable only after signature verification and requires misissuance to exploit.",
+      "id": "GHSA-xgp8-3hg3-c2mh",
+      "modified": "2026-09-19T03:55:49.146112754Z",
+      "published": "2026-04-16T21:17:12Z",
+      "references": [
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/webpki/security/advisories/GHSA-xgp8-3hg3-c2mh"
+        },
+        {
+          "type": "PACKAGE",
+          "url": "https://github.com/rustls/webpki"
+        },
+        {
+          "type": "WEB",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0099.html"
+        }
+      ],
+      "schema_version": "1.9.0",
+      "severity": [
+        {
+          "score": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:N/I:L/A:N",
+          "type": "CVSS_V3"
+        }
+      ],
+      "summary": "webpki: Name constraints were accepted for certificates asserting a wildcard name"
+    },
+    "RUSTSEC-2026-0098": {
+      "affected": [
+        {
+          "database_specific": {
+            "categories": [],
+            "cvss": null,
+            "informational": null,
+            "source": "https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2026-0098.json"
+          },
+          "ecosystem_specific": {
+            "affected_functions": null,
+            "affects": {
+              "arch": [],
+              "functions": [],
+              "os": []
+            }
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls-webpki",
+            "purl": "pkg:cargo/rustls-webpki"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.0.0-0"
+                },
+                {
+                  "fixed": "0.103.12"
+                },
+                {
+                  "introduced": "0.104.0-alpha.1"
+                },
+                {
+                  "fixed": "0.104.0-alpha.6"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "CVE-2026-93600",
+        "GHSA-965h-392x-2mh5"
+      ],
+      "database_specific": {
+        "license": "CC0-1.0"
+      },
+      "details": "Name constraints for URI names were ignored and therefore accepted.\n\nNote this library does not provide an API for asserting URI names, and URI name constraints are otherwise not implemented.  URI name constraints are now rejected unconditionally.\n\nSince name constraints are restrictions on otherwise properly-issued certificates, this bug is reachable only after signature verification and requires misissuance to exploit.\n\nThis vulnerability is identified as [GHSA-965h-392x-2mh5](https://github.com/rustls/webpki/security/advisories/GHSA-965h-392x-2mh5). Thank you to [@1seal](https://github.com/1seal) for the report.",
+      "id": "RUSTSEC-2026-0098",
+      "modified": "2026-09-19T08:42:27Z",
+      "published": "2026-04-14T12:00:00Z",
+      "references": [
+        {
+          "type": "PACKAGE",
+          "url": "https://crates.io/crates/rustls-webpki"
+        },
+        {
+          "type": "ADVISORY",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0098.html"
+        }
+      ],
+      "schema_version": "1.9.0",
+      "summary": "Name constraints for URI names were incorrectly accepted"
+    },
+    "RUSTSEC-2026-0099": {
+      "affected": [
+        {
+          "database_specific": {
+            "categories": [],
+            "cvss": null,
+            "informational": null,
+            "source": "https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2026-0099.json"
+          },
+          "ecosystem_specific": {
+            "affected_functions": null,
+            "affects": {
+              "arch": [],
+              "functions": [],
+              "os": []
+            }
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls-webpki",
+            "purl": "pkg:cargo/rustls-webpki"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.0.0-0"
+                },
+                {
+                  "fixed": "0.103.12"
+                },
+                {
+                  "introduced": "0.104.0-alpha.1"
+                },
+                {
+                  "fixed": "0.104.0-alpha.6"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "CVE-2026-93601",
+        "GHSA-xgp8-3hg3-c2mh"
+      ],
+      "database_specific": {
+        "license": "CC0-1.0"
+      },
+      "details": "Permitted subtree name constraints for DNS names were accepted for certificates asserting a wildcard name.\n\nThis was incorrect because, given a name constraint of `accept.example.com`, `*.example.com` could feasibly allow a name of `reject.example.com` which is outside the constraint.\nThis is very similar to [CVE-2025-61727](https://go.dev/issue/76442).\n\nSince name constraints are restrictions on otherwise properly-issued certificates, this bug is reachable only after signature verification and requires misissuance to exploit.\n\nThis vulnerability is identified as [GHSA-xgp8-3hg3-c2mh](https://github.com/rustls/webpki/security/advisories/GHSA-xgp8-3hg3-c2mh). Thank you to [@1seal](https://github.com/1seal) for the report.",
+      "id": "RUSTSEC-2026-0099",
+      "modified": "2026-09-19T08:42:27Z",
+      "published": "2026-04-14T12:00:00Z",
+      "references": [
+        {
+          "type": "PACKAGE",
+          "url": "https://crates.io/crates/rustls-webpki"
+        },
+        {
+          "type": "ADVISORY",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0099.html"
+        }
+      ],
+      "schema_version": "1.9.0",
+      "summary": "Name constraints were accepted for certificates asserting a wildcard name"
+    },
+    "RUSTSEC-2026-0104": {
+      "affected": [
+        {
+          "database_specific": {
+            "categories": [
+              "denial-of-service"
+            ],
+            "cvss": null,
+            "informational": null,
+            "source": "https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2026-0104.json"
+          },
+          "ecosystem_specific": {
+            "affected_functions": null,
+            "affects": {
+              "arch": [],
+              "functions": [],
+              "os": []
+            }
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls-webpki",
+            "purl": "pkg:cargo/rustls-webpki"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.0.0-0"
+                },
+                {
+                  "fixed": "0.103.13"
+                },
+                {
+                  "introduced": "0.104.0-alpha.1"
+                },
+                {
+                  "fixed": "0.104.0-alpha.7"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "CVE-2026-93599",
+        "GHSA-82j2-j2ch-gfr8"
+      ],
+      "database_specific": {
+        "license": "CC0-1.0"
+      },
+      "details": "A panic was reachable when parsing certificate revocation lists via [`BorrowedCertRevocationList::from_der`]\nor [`OwnedCertRevocationList::from_der`].  This was the result of mishandling a syntactically valid empty\n`BIT STRING` appearing in the `onlySomeReasons` element of a `IssuingDistributionPoint` CRL extension.\n\nThis panic is reachable prior to a CRL's signature being verified.\n\nApplications that do not use CRLs are not affected.\n\nThank you to [@tynus3](https://github.com/tynus3) for the report.",
+      "id": "RUSTSEC-2026-0104",
+      "modified": "2026-09-19T08:42:27Z",
+      "published": "2026-04-22T12:00:00Z",
+      "references": [
+        {
+          "type": "PACKAGE",
+          "url": "https://crates.io/crates/rustls-webpki"
+        },
+        {
+          "type": "ADVISORY",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0104.html"
+        }
+      ],
+      "schema_version": "1.9.0",
+      "summary": "Reachable panic in certificate revocation list parsing"
+    },
+    "RUSTSEC-2026-0346": {
+      "affected": [
+        {
+          "database_specific": {
+            "categories": [
+              "crypto-failure"
+            ],
+            "cvss": "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:H/I:N/A:N",
+            "informational": null,
+            "source": "https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2026-0346.json"
+          },
+          "ecosystem_specific": {
+            "affected_functions": null,
+            "affects": {
+              "arch": [],
+              "functions": [],
+              "os": []
+            }
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.21.0"
+                },
+                {
+                  "fixed": "0.23.46"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "CVE-2026-123609",
+        "GHSA-c8m5-c952-6cm4"
+      ],
+      "database_specific": {
+        "license": "CC0-1.0"
+      },
+      "details": "The `Debug` implementations of `Tls12ClientSessionValue` and\n`Tls13ClientSessionValue` were derived, and so included the TLS 1.2 master\nsecret or TLS 1.3 resumption PSK in their output.\n\nCustom `ClientSessionStore` implementations that format these values with\n`Debug` (for example, when logging) could disclose these secrets to readers of\nthe logs. This conflicts with rustls's\n[key-material redaction policy](https://github.com/rustls/rustls/blob/99f2358cae2954837dbb866faf6727de75489ab9/SECURITY.md#boundary-public-api).\n\nOrdinary connection and built-in session cache `Debug` output is redacted and\nis not affected.",
+      "id": "RUSTSEC-2026-0346",
+      "modified": "2026-11-09T09:21:20Z",
+      "published": "2026-10-14T12:00:00Z",
+      "references": [
+        {
+          "type": "PACKAGE",
+          "url": "https://crates.io/crates/rustls"
+        },
+        {
+          "type": "ADVISORY",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0346.html"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/pull/3299"
+        }
+      ],
+      "schema_version": "1.9.2",
+      "severity": [
+        {
+          "score": "CVSS:3.1/AV:L/AC:H/PR:H/UI:R/S:U/C:H/I:N/A:N",
+          "type": "CVSS_V3"
+        }
+      ],
+      "summary": "`Debug` impls for client session values expose TLS secrets"
+    },
+    "RUSTSEC-2026-0349": {
+      "affected": [
+        {
+          "database_specific": {
+            "categories": [
+              "crypto-failure"
+            ],
+            "cvss": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N",
+            "informational": null,
+            "source": "https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2026-0349.json"
+          },
+          "ecosystem_specific": {
+            "affected_functions": null,
+            "affects": {
+              "arch": [],
+              "functions": [],
+              "os": []
+            }
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls",
+            "purl": "pkg:cargo/rustls"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.0.0-0"
+                },
+                {
+                  "fixed": "0.23.46"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "CVE-2026-123611",
+        "GHSA-w44r-93j7-qv28"
+      ],
+      "database_specific": {
+        "license": "CC0-1.0"
+      },
+      "details": "The client recorded the server-selected key exchange group for each server\nname when processing the ServerHello, before the server was authenticated.\nThis record is used to predict which key share to send in future ClientHellos\nto that server name.\n\nA network attacker can answer one connection attempt with a ServerHello\nselecting X25519, and then close the connection. Later ClientHellos for that\nname carry only an X25519 key share, while `supported_groups` still lists\nX25519MLKEM768 first. If the genuine server accepts that share rather than\nsending a HelloRetryRequest for its preferred hybrid group, the handshake\ncompletes with classical-only key exchange and no error. This persists for as\nlong as the entry stays in the client's session store.\n\nThe impact is loss of post-quantum confidentiality for affected connections\n(\"harvest now, decrypt later\"). There is no key compromise and no\nauthentication bypass.\n\nThe following are not affected:\n\n- connections to servers which send a HelloRetryRequest for their preferred group,\n- clients with resumption disabled (as nothing is stored), and\n- other server names.\n\nThis behaviour is discussed in\n[draft-ietf-tls-key-share-prediction](https://www.ietf.org/archive/id/draft-ietf-tls-key-share-prediction-01.html#name-security-considerations),\nso the practical impact depends largely on server policy.",
+      "id": "RUSTSEC-2026-0349",
+      "modified": "2026-11-09T09:21:20Z",
+      "published": "2026-10-14T12:00:00Z",
+      "references": [
+        {
+          "type": "PACKAGE",
+          "url": "https://crates.io/crates/rustls"
+        },
+        {
+          "type": "ADVISORY",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0349.html"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/rustls/pull/3355"
+        }
+      ],
+      "schema_version": "1.9.2",
+      "severity": [
+        {
+          "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N",
+          "type": "CVSS_V3"
+        }
+      ],
+      "summary": "Unauthenticated ServerHello can downgrade later connections to classical key exchange"
+    },
+    "RUSTSEC-2026-0374": {
+      "affected": [
+        {
+          "database_specific": {
+            "categories": [],
+            "cvss": null,
+            "informational": "unmaintained",
+            "source": "https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2026-0374.json"
+          },
+          "ecosystem_specific": {
+            "affected_functions": null,
+            "affects": {
+              "arch": [],
+              "functions": [],
+              "os": []
+            }
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "basic-toml",
+            "purl": "pkg:cargo/basic-toml"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.0.0-0"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "license": "CC0-1.0"
+      },
+      "details": "The last release was on March 3, 2025, the day after the repository was archived and marked as unmaintained.\n\n## Possible alternatives\n\n- [toml](https://crates.io/crates/toml)",
+      "id": "RUSTSEC-2026-0374",
+      "modified": "2026-10-20T11:15:37.076409305Z",
+      "published": "2026-09-26T12:00:00Z",
+      "references": [
+        {
+          "type": "PACKAGE",
+          "url": "https://crates.io/crates/basic-toml"
+        },
+        {
+          "type": "ADVISORY",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0374.html"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/dtolnay/basic-toml/commit/dd2ea1df197f255a402b8990cb852ade3e37ea34"
+        }
+      ],
+      "schema_version": "1.9.0",
+      "summary": "`basic-toml` is unmaintained"
+    },
+    "RUSTSEC-2026-0381": {
+      "affected": [
+        {
+          "database_specific": {
+            "categories": [
+              "crypto-failure"
+            ],
+            "cvss": null,
+            "informational": null,
+            "source": "https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2026-0381.json"
+          },
+          "ecosystem_specific": {
+            "affected_functions": null,
+            "affects": {
+              "arch": [],
+              "functions": [],
+              "os": []
+            }
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "webpki-roots",
+            "purl": "pkg:cargo/webpki-roots"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.0.0-0"
+                },
+                {
+                  "fixed": "0.26.11"
+                },
+                {
+                  "introduced": "0.26.12-0"
+                },
+                {
+                  "fixed": "1.0.10"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "BIT-golang-2026-111943",
+        "CVE-2026-111943",
+        "GO-2026-6809",
+        "RUSTSEC-2026-0382",
+        "RUSTSEC-2026-0383"
+      ],
+      "database_specific": {
+        "license": "CC0-1.0"
+      },
+      "details": "Affected versions include `emSign ECC Root CA - G3`, which can allow certificate\npaths through distrusted emSign intermediates.\n\nAffected versions may accept certificate paths containing distrusted emSign\nintermediate public keys. The private keys corresponding to these intermediates\nare now well known.\n\nVersion 1.0.10+ removes this root.\n\nThe `webpki-roots` 0.26.11 compatibility package contains no independent trust\nstore and re-exports the roots from its separately resolved 1.x dependency.\nThat parent dependency must resolve to 1.0.10 or newer; an older parent remains\naffected by this advisory.",
+      "id": "RUSTSEC-2026-0381",
+      "modified": "2026-10-29T10:55:54.096394276Z",
+      "published": "2026-10-19T12:00:00Z",
+      "references": [
+        {
+          "type": "PACKAGE",
+          "url": "https://crates.io/crates/webpki-roots"
+        },
+        {
+          "type": "ADVISORY",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0381.html"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/webpki-roots/pull/133"
+        },
+        {
+          "type": "WEB",
+          "url": "https://emudhra.we-have-a-problem.com/"
+        },
+        {
+          "type": "WEB",
+          "url": "https://bugzilla.mozilla.org/show_bug.cgi?id=2083449"
+        }
+      ],
+      "schema_version": "1.9.0",
+      "summary": "Bundled root certificates allow trust in distrusted emSign intermediates"
+    },
+    "RUSTSEC-2026-0382": {
+      "affected": [
+        {
+          "database_specific": {
+            "categories": [
+              "crypto-failure"
+            ],
+            "cvss": null,
+            "informational": null,
+            "source": "https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2026-0382.json"
+          },
+          "ecosystem_specific": {
+            "affected_functions": null,
+            "affects": {
+              "arch": [],
+              "functions": [],
+              "os": []
+            }
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "rustls-webpki",
+            "purl": "pkg:cargo/rustls-webpki"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.0.0-0"
+                },
+                {
+                  "fixed": "0.103.16"
+                },
+                {
+                  "introduced": "0.104.0-alpha.1"
+                },
+                {
+                  "fixed": "0.104.0-alpha.8"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "BIT-golang-2026-111943",
+        "CVE-2026-111943",
+        "GO-2026-6809",
+        "RUSTSEC-2026-0381",
+        "RUSTSEC-2026-0383"
+      ],
+      "database_specific": {
+        "license": "CC0-1.0"
+      },
+      "details": "Affected versions may accept certificate paths containing distrusted emSign\nintermediate public keys when the configured trust anchors allow such paths.\nThe private keys corresponding to these intermediates are now well known.\n\nVersions 0.103.16 and 0.104.0-alpha.8 reject paths containing these public keys.",
+      "id": "RUSTSEC-2026-0382",
+      "modified": "2026-10-29T10:55:54.096394276Z",
+      "published": "2026-10-20T12:00:00Z",
+      "references": [
+        {
+          "type": "PACKAGE",
+          "url": "https://crates.io/crates/rustls-webpki"
+        },
+        {
+          "type": "ADVISORY",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0382.html"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rustls/webpki/pull/546"
+        },
+        {
+          "type": "WEB",
+          "url": "https://emudhra.we-have-a-problem.com/"
+        },
+        {
+          "type": "WEB",
+          "url": "https://bugzilla.mozilla.org/show_bug.cgi?id=2083449"
+        }
+      ],
+      "schema_version": "1.9.0",
+      "summary": "Certificate verification may accept distrusted intermediates"
+    },
+    "RUSTSEC-2026-0459": {
+      "affected": [
+        {
+          "database_specific": {
+            "categories": [
+              "memory-exposure"
+            ],
+            "cvss": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+            "informational": null,
+            "source": "https://github.com/rustsec/advisory-db/blob/osv/crates/RUSTSEC-2026-0459.json"
+          },
+          "ecosystem_specific": {
+            "affected_functions": null,
+            "affects": {
+              "arch": [],
+              "functions": [],
+              "os": []
+            }
+          },
+          "package": {
+            "ecosystem": "crates.io",
+            "name": "libsqlite3-sys",
+            "purl": "pkg:cargo/libsqlite3-sys"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0.6.0"
+                },
+                {
+                  "fixed": "0.39.0"
+                }
+              ],
+              "type": "SEMVER"
+            }
+          ]
+        }
+      ],
+      "aliases": [
+        "BIT-sqlite-2026-119375",
+        "CVE-2026-119375",
+        "GHSA-72w2-rjgg-q729",
+        "RUSTSEC-2026-0502"
+      ],
+      "database_specific": {
+        "license": "CC0-1.0"
+      },
+      "details": "SQLite versions before 3.54.0 can return uninitialized page-cache memory when a process opens a database file together with a sibling write-ahead-log (`-wal`) file whose page size differs from the database's. A crafted pair of files can make ordinary queries return stale bytes from the process's memory. The attack vector is local and needs the victim to open the files.\n\nAs `libsqlite3-sys` bundles SQLite when it is built from its bundled source (the `bundled` feature, which `rusqlite`'s `bundled` feature enables), it is susceptible to the vulnerability. The releases `0.6.0` to `0.38.2` bundle SQLite `3.13.0` to `3.53.2` and are affected; the earlier releases contain no SQLite source. `libsqlite3-sys` was updated to bundle the patched version of SQLite in `0.39.0` (SQLite `3.54.0`) and `0.39.1` (SQLite `3.54.1`), released with [`rusqlite` 0.41](https://github.com/rusqlite/rusqlite/releases/tag/v0.41.0). `libsqlite3-sys` `0.39` declares Rust 1.88 and `rusqlite` `0.41` declares Rust 1.89.\n\nOnly a process that opens a database file, with its `-wal`, that a less trusted party could have written is exposed. A build that links a system SQLite instead of the bundled source is not affected by the copy in this crate; its exposure is that of the system library's version. The `bundled-sqlcipher` feature builds SQLCipher instead of SQLite; in `0.39.0` and `0.39.1` it depends on `sqlcipher-src =419.0.6`, which bundles SQLite `3.53.4` and is affected.",
+      "id": "RUSTSEC-2026-0459",
+      "modified": "2026-11-17T13:41:05.770775012Z",
+      "published": "2026-10-30T12:00:00Z",
+      "references": [
+        {
+          "type": "PACKAGE",
+          "url": "https://crates.io/crates/libsqlite3-sys"
+        },
+        {
+          "type": "ADVISORY",
+          "url": "https://rustsec.org/advisories/RUSTSEC-2026-0459.html"
+        },
+        {
+          "type": "WEB",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119375"
+        },
+        {
+          "type": "WEB",
+          "url": "https://sqlite.org/bugs/info/2026-08-17T15:54:41Z"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/sqlite/sqlite/commit/e5bf119821f25be1d7f10ef0a2edbe175289166e"
+        },
+        {
+          "type": "WEB",
+          "url": "https://sqlite.org/releaselog/3_54_0.html"
+        },
+        {
+          "type": "WEB",
+          "url": "https://github.com/rusqlite/rusqlite/releases/tag/v0.41.0"
+        }
+      ],
+      "schema_version": "1.9.2",
+      "severity": [
+        {
+          "score": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+          "type": "CVSS_V4"
+        }
+      ],
+      "summary": "`libsqlite3-sys` via C SQLite CVE-2026-119375"
+    }
+  },
+  "advisory_retrieved_at": "2026-12-22T00:06:14.203720+00:00",
+  "application_sha256": "54930fa5996be98be3fef596a81df38ffbefeccf03b7662d3160e3e7c5e78c0c",
+  "application_source_files": [
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "sha256": "a2ad3d6a8c135aaae3d1fcc717ac06a219fbd9d9a11157c9daad067eef8845f7"
+    },
+    {
+      "path": "app/src/main/java/net/clench/wallet/data/network/ElectrumConnectionFactory.kt",
+      "sha256": "647fa77e7a01a348f578a4736bf62c3eb4afe19674a1081bea27d87b6f9275fc"
+    },
+    {
+      "path": "app/src/main/java/net/clench/wallet/data/repository/BdkBitcoinRepository.kt",
+      "sha256": "ba2f284abf9848c0e25d323ed2a348e36040eebaddac17bde092ee14344ecc1e"
+    },
+    {
+      "path": "app/src/main/java/net/clench/wallet/data/backup/ClenchStateBackupManager.kt",
+      "sha256": "1cf4c19e33e56be882e4ef51e1137442cd02ab8d892b84c83d4a6de19729f4d8"
+    },
+    {
+      "path": "app/src/main/java/net/clench/wallet/di/AppModule.kt",
+      "sha256": "a5d3753f28b925f908dda84f52fe47beec87ec3f1c2ecfe6a2e1d74ebbf18cb6"
+    },
+    {
+      "path": "app/src/main/res/xml/file_paths.xml",
+      "sha256": "c97a012c149d76ab14ee2bee655f776080f92d7dc2f9b389fb13c7444a76374d"
+    },
+    {
+      "path": "app/src/main/res/xml/backup_rules.xml",
+      "sha256": "70c4ca63b4ee727a6692d87d584c7ef662b302d2b49d5c36aa5f6db99c3773f2"
+    },
+    {
+      "path": "app/src/main/res/xml/data_extraction_rules.xml",
+      "sha256": "a06f07b73757a99498c6977516a335d85a0396ef199f260c30962541161297bd"
+    }
+  ],
+  "baseline_gate_result": "Previous review rejected because the candidate owner, lock, and production inputs changed. The previous interval has also expired.",
+  "baseline_scan": {
+    "base_source_lock_sha256": "8e86d388a119564809fafa5fed1b851357f08d8a5cb03634ec6092aec074476a",
+    "base_source_url": "https://github.com/bitcoindevkit/bdk-ffi/blob/cfb3418524d451ba8d1758f0ec27f8443740b422/bdk-ffi/Cargo.lock",
+    "checked_at": "2026-12-22T00:06:13.019089+00:00",
+    "coverage": "Rebuilt-source registry candidates, including build/dev/conditional packages; not proof of shipped code or native C coverage.",
+    "findings": [
+      {
+        "id": "RUSTSEC-2026-0374",
+        "purl": "pkg:cargo/basic-toml@0.1.10"
+      },
+      {
+        "id": "RUSTSEC-2026-0459",
+        "purl": "pkg:cargo/libsqlite3-sys@0.28.0"
+      },
+      {
+        "id": "GHSA-82j2-j2ch-gfr8",
+        "purl": "pkg:cargo/rustls-webpki@0.101.7"
+      },
+      {
+        "id": "GHSA-965h-392x-2mh5",
+        "purl": "pkg:cargo/rustls-webpki@0.101.7"
+      },
+      {
+        "id": "GHSA-xgp8-3hg3-c2mh",
+        "purl": "pkg:cargo/rustls-webpki@0.101.7"
+      },
+      {
+        "id": "RUSTSEC-2026-0098",
+        "purl": "pkg:cargo/rustls-webpki@0.101.7"
+      },
+      {
+        "id": "RUSTSEC-2026-0099",
+        "purl": "pkg:cargo/rustls-webpki@0.101.7"
+      },
+      {
+        "id": "RUSTSEC-2026-0104",
+        "purl": "pkg:cargo/rustls-webpki@0.101.7"
+      },
+      {
+        "id": "RUSTSEC-2026-0382",
+        "purl": "pkg:cargo/rustls-webpki@0.101.7"
+      },
+      {
+        "id": "GHSA-c8m5-c952-6cm4",
+        "purl": "pkg:cargo/rustls@0.21.12"
+      },
+      {
+        "id": "GHSA-h2v8-394m-p7vv",
+        "purl": "pkg:cargo/rustls@0.21.12"
+      },
+      {
+        "id": "GHSA-w44r-93j7-qv28",
+        "purl": "pkg:cargo/rustls@0.21.12"
+      },
+      {
+        "id": "RUSTSEC-2026-0346",
+        "purl": "pkg:cargo/rustls@0.21.12"
+      },
+      {
+        "id": "RUSTSEC-2026-0349",
+        "purl": "pkg:cargo/rustls@0.21.12"
+      },
+      {
+        "id": "RUSTSEC-2026-0381",
+        "purl": "pkg:cargo/webpki-roots@0.25.4"
+      }
+    ],
+    "owner_artifact_sha256": "7dd1da504f2cc5f00a1b1556d0519a5c62bb488909d8b9714b8c389b3a8f00c8",
+    "owner_purl": "pkg:maven/org.bitcoindevkit/bdk-android@3.0.0-clench.2",
+    "purls": [
+      "pkg:cargo/ahash@0.8.12",
+      "pkg:cargo/anstyle@1.0.14",
+      "pkg:cargo/anyhow@1.0.103",
+      "pkg:cargo/arrayvec@0.7.6",
+      "pkg:cargo/askama@0.13.1",
+      "pkg:cargo/askama_derive@0.13.1",
+      "pkg:cargo/askama_parser@0.13.0",
+      "pkg:cargo/assert_matches@1.5.0",
+      "pkg:cargo/autocfg@1.5.1",
+      "pkg:cargo/aws-lc-rs@1.18.0",
+      "pkg:cargo/aws-lc-sys@0.44.0",
+      "pkg:cargo/base58ck@0.1.100",
+      "pkg:cargo/base64@0.21.7",
+      "pkg:cargo/base64@0.22.1",
+      "pkg:cargo/basic-toml@0.1.10",
+      "pkg:cargo/bdk_chain@0.23.3",
+      "pkg:cargo/bdk_core@0.6.3",
+      "pkg:cargo/bdk_electrum@0.24.0",
+      "pkg:cargo/bdk_esplora@0.22.2",
+      "pkg:cargo/bdk_kyoto@0.17.0",
+      "pkg:cargo/bdk_wallet@3.0.0",
+      "pkg:cargo/bech32@0.11.1",
+      "pkg:cargo/bip157@0.6.0",
+      "pkg:cargo/bip324@0.7.0",
+      "pkg:cargo/bip39@2.2.2",
+      "pkg:cargo/bitcoin-address-book@0.1.1",
+      "pkg:cargo/bitcoin-consensus-encoding@0.1.0",
+      "pkg:cargo/bitcoin-internals@0.3.0",
+      "pkg:cargo/bitcoin-internals@0.4.2",
+      "pkg:cargo/bitcoin-internals@0.5.0",
+      "pkg:cargo/bitcoin-io@0.1.100",
+      "pkg:cargo/bitcoin-io@0.2.0",
+      "pkg:cargo/bitcoin-units@0.1.100",
+      "pkg:cargo/bitcoin@0.32.8",
+      "pkg:cargo/bitcoin_hashes@0.14.100",
+      "pkg:cargo/bitcoin_hashes@0.15.0",
+      "pkg:cargo/bitcoin_hashes@0.20.0",
+      "pkg:cargo/bitflags@2.11.1",
+      "pkg:cargo/byteorder@1.5.0",
+      "pkg:cargo/bytes@1.11.1",
+      "pkg:cargo/camino@1.2.2",
+      "pkg:cargo/cargo-platform@0.1.9",
+      "pkg:cargo/cargo_metadata@0.19.2",
+      "pkg:cargo/cc@1.2.62",
+      "pkg:cargo/cfg-if@1.0.4",
+      "pkg:cargo/chacha20-poly1305@0.1.2",
+      "pkg:cargo/clap@4.6.1",
+      "pkg:cargo/clap_builder@4.6.0",
+      "pkg:cargo/clap_derive@4.6.1",
+      "pkg:cargo/clap_lex@1.1.0",
+      "pkg:cargo/cmake@0.1.58",
+      "pkg:cargo/dunce@1.0.5",
+      "pkg:cargo/electrum-client@0.25.0",
+      "pkg:cargo/equivalent@1.0.2",
+      "pkg:cargo/errno@0.3.14",
+      "pkg:cargo/esplora-client@0.12.3",
+      "pkg:cargo/fallible-iterator@0.3.0",
+      "pkg:cargo/fallible-streaming-iterator@0.1.9",
+      "pkg:cargo/fastrand@2.4.1",
+      "pkg:cargo/find-msvc-tools@0.1.9",
+      "pkg:cargo/foldhash@0.1.5",
+      "pkg:cargo/fs-err@2.11.0",
+      "pkg:cargo/fs_extra@1.3.0",
+      "pkg:cargo/getrandom@0.2.17",
+      "pkg:cargo/getrandom@0.3.4",
+      "pkg:cargo/getrandom@0.4.2",
+      "pkg:cargo/glob@0.3.3",
+      "pkg:cargo/goblin@0.8.2",
+      "pkg:cargo/hashbrown@0.14.5",
+      "pkg:cargo/hashbrown@0.15.5",
+      "pkg:cargo/hashbrown@0.17.1",
+      "pkg:cargo/hashlink@0.9.1",
+      "pkg:cargo/heck@0.5.0",
+      "pkg:cargo/hex-conservative@0.2.2",
+      "pkg:cargo/hex-conservative@0.3.2",
+      "pkg:cargo/hex_lit@0.1.1",
+      "pkg:cargo/id-arena@2.3.0",
+      "pkg:cargo/indexmap@2.14.0",
+      "pkg:cargo/itoa@1.0.18",
+      "pkg:cargo/jobserver@0.1.34",
+      "pkg:cargo/leb128fmt@0.1.0",
+      "pkg:cargo/libc@0.2.186",
+      "pkg:cargo/libsqlite3-sys@0.28.0",
+      "pkg:cargo/linux-raw-sys@0.12.1",
+      "pkg:cargo/log@0.4.30",
+      "pkg:cargo/memchr@2.8.1",
+      "pkg:cargo/minimal-lexical@0.2.1",
+      "pkg:cargo/miniscript@12.3.7",
+      "pkg:cargo/minreq@2.14.1",
+      "pkg:cargo/mio@1.2.1",
+      "pkg:cargo/nom@7.1.3",
+      "pkg:cargo/once_cell@1.21.4",
+      "pkg:cargo/percent-encoding@2.3.2",
+      "pkg:cargo/pin-project-lite@0.2.17",
+      "pkg:cargo/pkg-config@0.3.33",
+      "pkg:cargo/plain@0.2.3",
+      "pkg:cargo/ppv-lite86@0.2.21",
+      "pkg:cargo/prettyplease@0.2.37",
+      "pkg:cargo/proc-macro2@1.0.106",
+      "pkg:cargo/quote@1.0.45",
+      "pkg:cargo/r-efi@5.3.0",
+      "pkg:cargo/r-efi@6.0.0",
+      "pkg:cargo/rand@0.8.6",
+      "pkg:cargo/rand_chacha@0.3.1",
+      "pkg:cargo/rand_core@0.6.4",
+      "pkg:cargo/ring@0.17.14",
+      "pkg:cargo/rusqlite@0.31.0",
+      "pkg:cargo/rustc-hash@2.1.2",
+      "pkg:cargo/rustix@1.1.6",
+      "pkg:cargo/rustls-pki-types@1.14.1",
+      "pkg:cargo/rustls-webpki@0.101.7",
+      "pkg:cargo/rustls-webpki@0.103.16",
+      "pkg:cargo/rustls@0.21.12",
+      "pkg:cargo/rustls@0.23.46",
+      "pkg:cargo/scroll@0.12.0",
+      "pkg:cargo/scroll_derive@0.12.1",
+      "pkg:cargo/sct@0.7.1",
+      "pkg:cargo/secp256k1-sys@0.10.1",
+      "pkg:cargo/secp256k1@0.29.1",
+      "pkg:cargo/semver@1.0.28",
+      "pkg:cargo/serde@1.0.228",
+      "pkg:cargo/serde_core@1.0.228",
+      "pkg:cargo/serde_derive@1.0.228",
+      "pkg:cargo/serde_json@1.0.157",
+      "pkg:cargo/serde_spanned@1.1.1",
+      "pkg:cargo/shlex@1.3.0",
+      "pkg:cargo/siphasher@0.3.11",
+      "pkg:cargo/smallvec@1.15.1",
+      "pkg:cargo/smawk@0.3.2",
+      "pkg:cargo/socket2@0.6.4",
+      "pkg:cargo/static_assertions@1.1.0",
+      "pkg:cargo/strsim@0.11.1",
+      "pkg:cargo/subtle@2.6.1",
+      "pkg:cargo/syn@2.0.117",
+      "pkg:cargo/tempfile@3.27.0",
+      "pkg:cargo/textwrap@0.16.2",
+      "pkg:cargo/thiserror-impl@2.0.18",
+      "pkg:cargo/thiserror@2.0.18",
+      "pkg:cargo/tinyvec@1.11.0",
+      "pkg:cargo/tinyvec_macros@0.1.1",
+      "pkg:cargo/tokio-macros@2.7.0",
+      "pkg:cargo/tokio@1.53.3",
+      "pkg:cargo/toml@0.9.12+spec-1.1.0",
+      "pkg:cargo/toml_datetime@0.7.5+spec-1.1.0",
+      "pkg:cargo/toml_parser@1.1.2+spec-1.1.0",
+      "pkg:cargo/toml_writer@1.1.1+spec-1.1.0",
+      "pkg:cargo/unicode-ident@1.0.24",
+      "pkg:cargo/unicode-normalization@0.1.25",
+      "pkg:cargo/unicode-xid@0.2.6",
+      "pkg:cargo/uniffi@0.30.0",
+      "pkg:cargo/uniffi_bindgen@0.30.0",
+      "pkg:cargo/uniffi_build@0.30.0",
+      "pkg:cargo/uniffi_core@0.30.0",
+      "pkg:cargo/uniffi_internal_macros@0.30.0",
+      "pkg:cargo/uniffi_macros@0.30.0",
+      "pkg:cargo/uniffi_meta@0.30.0",
+      "pkg:cargo/uniffi_pipeline@0.30.0",
+      "pkg:cargo/uniffi_testing@0.30.0",
+      "pkg:cargo/uniffi_udl@0.30.0",
+      "pkg:cargo/untrusted@0.9.0",
+      "pkg:cargo/vcpkg@0.2.15",
+      "pkg:cargo/version_check@0.9.5",
+      "pkg:cargo/wasi@0.11.1+wasi-snapshot-preview1",
+      "pkg:cargo/wasip2@1.0.3+wasi-0.2.9",
+      "pkg:cargo/wasip3@0.4.0+wasi-0.3.0-rc-2026-01-06",
+      "pkg:cargo/wasm-encoder@0.244.0",
+      "pkg:cargo/wasm-metadata@0.244.0",
+      "pkg:cargo/wasmparser@0.244.0",
+      "pkg:cargo/webpki-roots@0.25.4",
+      "pkg:cargo/weedle2@5.0.0",
+      "pkg:cargo/winapi-i686-pc-windows-gnu@0.4.0",
+      "pkg:cargo/winapi-x86_64-pc-windows-gnu@0.4.0",
+      "pkg:cargo/winapi@0.3.9",
+      "pkg:cargo/windows-link@0.2.1",
+      "pkg:cargo/windows-sys@0.52.0",
+      "pkg:cargo/windows-sys@0.61.2",
+      "pkg:cargo/windows-targets@0.52.6",
+      "pkg:cargo/windows_aarch64_gnullvm@0.52.6",
+      "pkg:cargo/windows_aarch64_msvc@0.52.6",
+      "pkg:cargo/windows_i686_gnu@0.52.6",
+      "pkg:cargo/windows_i686_gnullvm@0.52.6",
+      "pkg:cargo/windows_i686_msvc@0.52.6",
+      "pkg:cargo/windows_x86_64_gnu@0.52.6",
+      "pkg:cargo/windows_x86_64_gnullvm@0.52.6",
+      "pkg:cargo/windows_x86_64_msvc@0.52.6",
+      "pkg:cargo/winnow@0.7.15",
+      "pkg:cargo/winnow@1.0.3",
+      "pkg:cargo/wit-bindgen-core@0.51.0",
+      "pkg:cargo/wit-bindgen-rust-macro@0.51.0",
+      "pkg:cargo/wit-bindgen-rust@0.51.0",
+      "pkg:cargo/wit-bindgen@0.51.0",
+      "pkg:cargo/wit-bindgen@0.57.1",
+      "pkg:cargo/wit-component@0.244.0",
+      "pkg:cargo/wit-parser@0.244.0",
+      "pkg:cargo/zerocopy-derive@0.8.49",
+      "pkg:cargo/zerocopy@0.8.49",
+      "pkg:cargo/zeroize@1.8.2",
+      "pkg:cargo/zmij@1.0.21"
+    ],
+    "query_count": 198,
+    "schema_version": 1,
+    "source_lock_path": "docs/security/upstream/bdk-ffi-3.0.0-clench-Cargo.lock",
+    "source_lock_sha256": "1e4472321dd5dc7c53711788a6292f304f0731acf1156f7c668a9f723c24892a"
+  },
+  "dependency_graph_scope": "cargo tree --locked --offline --target TARGET --edges normal,build --prefix none --format {p} -i PACKAGE; unique inverse-closure members, not runtime coverage.",
+  "normal_and_build_inverse_dependencies": {
+    "aarch64-linux-android": {
+      "basic-toml": [
+        "askama v0.13.1",
+        "askama_derive v0.13.1",
+        "basic-toml v0.1.10",
+        "bdk-ffi v3.0.0",
+        "uniffi v0.30.0",
+        "uniffi_bindgen v0.30.0",
+        "uniffi_build v0.30.0"
+      ],
+      "libsqlite3-sys": [
+        "bdk-ffi v3.0.0",
+        "bdk_chain v0.23.3",
+        "bdk_kyoto v0.17.0",
+        "bdk_wallet v3.0.0",
+        "libsqlite3-sys v0.28.0",
+        "rusqlite v0.31.0"
+      ],
+      "rustls-webpki@0.101.7": [
+        "bdk-ffi v3.0.0",
+        "bdk_esplora v0.22.2",
+        "esplora-client v0.12.3",
+        "minreq v2.14.1",
+        "rustls v0.21.12",
+        "rustls-webpki v0.101.7"
+      ],
+      "rustls@0.21.12": [
+        "bdk-ffi v3.0.0",
+        "bdk_esplora v0.22.2",
+        "esplora-client v0.12.3",
+        "minreq v2.14.1",
+        "rustls v0.21.12"
+      ],
+      "rustls@0.23.46": [
+        "bdk-ffi v3.0.0",
+        "bdk_electrum v0.24.0",
+        "electrum-client v0.25.0",
+        "rustls v0.23.46"
+      ],
+      "webpki-roots": [
+        "bdk-ffi v3.0.0",
+        "bdk_electrum v0.24.0",
+        "bdk_esplora v0.22.2",
+        "electrum-client v0.25.0",
+        "esplora-client v0.12.3",
+        "minreq v2.14.1",
+        "webpki-roots v0.25.4"
+      ]
+    },
+    "armv7-linux-androideabi": {
+      "basic-toml": [
+        "askama v0.13.1",
+        "askama_derive v0.13.1",
+        "basic-toml v0.1.10",
+        "bdk-ffi v3.0.0",
+        "uniffi v0.30.0",
+        "uniffi_bindgen v0.30.0",
+        "uniffi_build v0.30.0"
+      ],
+      "libsqlite3-sys": [
+        "bdk-ffi v3.0.0",
+        "bdk_chain v0.23.3",
+        "bdk_kyoto v0.17.0",
+        "bdk_wallet v3.0.0",
+        "libsqlite3-sys v0.28.0",
+        "rusqlite v0.31.0"
+      ],
+      "rustls-webpki@0.101.7": [
+        "bdk-ffi v3.0.0",
+        "bdk_esplora v0.22.2",
+        "esplora-client v0.12.3",
+        "minreq v2.14.1",
+        "rustls v0.21.12",
+        "rustls-webpki v0.101.7"
+      ],
+      "rustls@0.21.12": [
+        "bdk-ffi v3.0.0",
+        "bdk_esplora v0.22.2",
+        "esplora-client v0.12.3",
+        "minreq v2.14.1",
+        "rustls v0.21.12"
+      ],
+      "rustls@0.23.46": [
+        "bdk-ffi v3.0.0",
+        "bdk_electrum v0.24.0",
+        "electrum-client v0.25.0",
+        "rustls v0.23.46"
+      ],
+      "webpki-roots": [
+        "bdk-ffi v3.0.0",
+        "bdk_electrum v0.24.0",
+        "bdk_esplora v0.22.2",
+        "electrum-client v0.25.0",
+        "esplora-client v0.12.3",
+        "minreq v2.14.1",
+        "webpki-roots v0.25.4"
+      ]
+    },
+    "x86_64-linux-android": {
+      "basic-toml": [
+        "askama v0.13.1",
+        "askama_derive v0.13.1",
+        "basic-toml v0.1.10",
+        "bdk-ffi v3.0.0",
+        "uniffi v0.30.0",
+        "uniffi_bindgen v0.30.0",
+        "uniffi_build v0.30.0"
+      ],
+      "libsqlite3-sys": [
+        "bdk-ffi v3.0.0",
+        "bdk_chain v0.23.3",
+        "bdk_kyoto v0.17.0",
+        "bdk_wallet v3.0.0",
+        "libsqlite3-sys v0.28.0",
+        "rusqlite v0.31.0"
+      ],
+      "rustls-webpki@0.101.7": [
+        "bdk-ffi v3.0.0",
+        "bdk_esplora v0.22.2",
+        "esplora-client v0.12.3",
+        "minreq v2.14.1",
+        "rustls v0.21.12",
+        "rustls-webpki v0.101.7"
+      ],
+      "rustls@0.21.12": [
+        "bdk-ffi v3.0.0",
+        "bdk_esplora v0.22.2",
+        "esplora-client v0.12.3",
+        "minreq v2.14.1",
+        "rustls v0.21.12"
+      ],
+      "rustls@0.23.46": [
+        "bdk-ffi v3.0.0",
+        "bdk_electrum v0.24.0",
+        "electrum-client v0.25.0",
+        "rustls v0.23.46"
+      ],
+      "webpki-roots": [
+        "bdk-ffi v3.0.0",
+        "bdk_electrum v0.24.0",
+        "bdk_esplora v0.22.2",
+        "electrum-client v0.25.0",
+        "esplora-client v0.12.3",
+        "minreq v2.14.1",
+        "webpki-roots v0.25.4"
+      ]
+    }
+  },
+  "production_file_count": 215,
+  "production_sources_base": "faafa8ac6c84f87bc1767c586b62ab7d838c5f97",
+  "production_sources_delta": "No changes under app/src since v0.3.36. Build and native inputs are changed and rebound separately.",
+  "reviewed_on": "2026-12-22",
+  "schema_version": 1,
+  "source_archives": [
+    {
+      "archive_sha256": "d661e0f57be36a5c14c48f78d09011e67e0cb618f269cca9f2fd8d15b68c46ac",
+      "bytes": 63648,
+      "files": 31,
+      "package": "askama_derive",
+      "url": "https://static.crates.io/crates/askama_derive/askama_derive-0.13.1.crate",
+      "version": "0.13.1"
+    },
+    {
+      "archive_sha256": "ba62675e8242a4c4e806d12f11d136e626e6c8361d6b829310732241652a178a",
+      "bytes": 50648,
+      "files": 180,
+      "package": "basic-toml",
+      "url": "https://static.crates.io/crates/basic-toml/basic-toml-0.1.10.crate",
+      "version": "0.1.10"
+    },
+    {
+      "archive_sha256": "c290eff038799a8ac0c5a82b6160a9ca456baa299a6f22b262c771342d2846c0",
+      "bytes": 107319,
+      "files": 32,
+      "package": "bdk_chain",
+      "url": "https://static.crates.io/crates/bdk_chain/bdk_chain-0.23.3.crate",
+      "version": "0.23.3"
+    },
+    {
+      "archive_sha256": "83986307ea92997c3d051e8c306af8115a05add601e22acb7c1903008e6b614e",
+      "bytes": 30028,
+      "files": 12,
+      "package": "bdk_esplora",
+      "url": "https://static.crates.io/crates/bdk_esplora/bdk_esplora-0.22.2.crate",
+      "version": "0.22.2"
+    },
+    {
+      "archive_sha256": "67f3c4f9526d22374fca5b7ff1d6bf8d921ab56db2dac8df66a2c5561b31d4ef",
+      "bytes": 268838,
+      "files": 80,
+      "package": "bdk_wallet",
+      "url": "https://static.crates.io/crates/bdk_wallet/bdk_wallet-3.0.0.crate",
+      "version": "3.0.0"
+    },
+    {
+      "archive_sha256": "1970c5d7bd9de6d4041cbfc3e46faa3e85fe7efcea2b0eb06750d3ae1ef577b7",
+      "bytes": 57256,
+      "files": 34,
+      "package": "electrum-client",
+      "url": "https://static.crates.io/crates/electrum-client/electrum-client-0.25.0.crate",
+      "version": "0.25.0"
+    },
+    {
+      "archive_sha256": "f19e3ea99dbfbef0c1ec26d83e69de0c579f6aa6aaac4f44597805fcc27e97af",
+      "bytes": 37613,
+      "files": 18,
+      "package": "esplora-client",
+      "url": "https://static.crates.io/crates/esplora-client/esplora-client-0.12.3.crate",
+      "version": "0.12.3"
+    },
+    {
+      "archive_sha256": "0c10584274047cb335c23d3e61bcef8e323adae7c5c8c760540f73610177fc3f",
+      "bytes": 4975624,
+      "files": 27,
+      "package": "libsqlite3-sys",
+      "url": "https://static.crates.io/crates/libsqlite3-sys/libsqlite3-sys-0.28.0.crate",
+      "version": "0.28.0"
+    },
+    {
+      "archive_sha256": "05015102dad0f7d61691ca347e9d9d9006685a64aefb3d79eecf62665de2153d",
+      "bytes": 43501,
+      "files": 26,
+      "package": "minreq",
+      "url": "https://static.crates.io/crates/minreq/minreq-2.14.1.crate",
+      "version": "2.14.1"
+    },
+    {
+      "archive_sha256": "b838eba278d213a8beaf485bd313fd580ca4505a00d5871caeb1457c55322cae",
+      "bytes": 152252,
+      "files": 62,
+      "package": "rusqlite",
+      "url": "https://static.crates.io/crates/rusqlite/rusqlite-0.31.0.crate",
+      "version": "0.31.0"
+    },
+    {
+      "archive_sha256": "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa",
+      "bytes": 426484,
+      "files": 332,
+      "package": "rustix",
+      "url": "https://static.crates.io/crates/rustix/rustix-1.1.6.crate",
+      "version": "1.1.6"
+    },
+    {
+      "archive_sha256": "3f56a14d1f48b391359b22f731fd4bd7e43c97f3c50eee276f3aa09c94784d3e",
+      "bytes": 285674,
+      "files": 134,
+      "package": "rustls",
+      "url": "https://static.crates.io/crates/rustls/rustls-0.21.12.crate",
+      "version": "0.21.12"
+    },
+    {
+      "archive_sha256": "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf",
+      "bytes": 386227,
+      "files": 119,
+      "package": "rustls",
+      "url": "https://static.crates.io/crates/rustls/rustls-0.23.46.crate",
+      "version": "0.23.46"
+    },
+    {
+      "archive_sha256": "8b6275d1ee7a1cd780b64aca7726599a1dbc893b1e64144529e55c3c2f745765",
+      "bytes": 168808,
+      "files": 250,
+      "package": "rustls-webpki",
+      "url": "https://static.crates.io/crates/rustls-webpki/rustls-webpki-0.101.7.crate",
+      "version": "0.101.7"
+    },
+    {
+      "archive_sha256": "4443b1b6d39d7c663139942cc4558262562d2c84123bb6282ef177009ca8b281",
+      "bytes": 89984,
+      "files": 36,
+      "package": "rustls-webpki",
+      "url": "https://static.crates.io/crates/rustls-webpki/rustls-webpki-0.103.16.crate",
+      "version": "0.103.16"
+    },
+    {
+      "archive_sha256": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
+      "bytes": 160492,
+      "files": 91,
+      "package": "serde_json",
+      "url": "https://static.crates.io/crates/serde_json/serde_json-1.0.157.crate",
+      "version": "1.0.157"
+    },
+    {
+      "archive_sha256": "ce3335fa71841cda333a58d7615b03901380ecf09d59b3296d21f8bbac0dde4e",
+      "bytes": 933090,
+      "files": 564,
+      "package": "tokio",
+      "url": "https://static.crates.io/crates/tokio/tokio-1.53.3.crate",
+      "version": "1.53.3"
+    },
+    {
+      "archive_sha256": "5f20c57d8d7db6d3b86154206ae5d8fba62dd39573114de97c2cb0578251f8e1",
+      "bytes": 253559,
+      "files": 15,
+      "package": "webpki-roots",
+      "url": "https://static.crates.io/crates/webpki-roots/webpki-roots-0.25.4.crate",
+      "version": "0.25.4"
+    }
+  ],
+  "verification_boundary": "Scoped production behavior under Android app isolation, not a binary clearance, device-compromise assurance, complete native C review or hardware acceptance."
+}

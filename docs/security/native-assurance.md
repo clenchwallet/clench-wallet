@@ -3,6 +3,12 @@
 Status: native inventory and Rust applicability controls implemented; remaining
 vendor provenance/C-coverage limits are explicit. **Not a native vulnerability clearance**.
 
+Current release candidate: BDK 3.0.0-clench.2 retains the vendor Kotlin
+wrapper and exact upstream source, and updates five Cargo dependencies.
+The pinned evidence below now describes this candidate. For scope and
+remaining matches see [the rebuild](native-bdk-rebuild.md) and
+[the native review](native-cargo-dispositions.md).
+
 Historical follow-up (2026-09-16): BDK's three JNI libraries are source-rebuilt under
 the local `3.0.0-clench.1` coordinate with Rustls 0.23.45 and anyhow 1.0.103,
 plus required compatible transitive updates. The actual replacement AAR and
@@ -67,13 +73,13 @@ explicit incomplete review status:
   Dated Maven/base-commit OSV queries returned no matches; incomplete native
   coverage and binary reproducibility limits remain. See
   [the scoped compatibility review](jna-16kb-compatibility.md).
-- BDK Android 3.0.0-clench.1: locally source-built bdkffi, retaining the original
+- BDK Android 3.0.0-clench.2: locally source-built bdkffi, retaining the original
   3.0.0 Kotlin wrapper. The immutable vendor source and original lock are retained
   separately from the patched build lock. All three JNI output identities,
   toolchain inputs, ABI checks and build evidence are pinned. The lock contains
   198 registry candidates plus the local BDK root, including build/dev/conditional
-  entries; this is not a claim that all are shipped. Rustls and anyhow are
-  patched; legacy Esplora dispositions and native C coverage limits remain.
+  entries; this is not a claim that all are shipped. Legacy TLS, bundled
+  SQLite and host-tool review limits remain.
 - SQLCipher Android 4.22.0 candidate: the AAR and four JNI payloads are
   pinned. Version and source associations are described below. The previous
   4.17.0 migration and advisory evidence does not transfer to this update.
@@ -115,8 +121,8 @@ coverage or a change to the thirteen public release assets. No release was run.
 The [Android tag](https://github.com/sqlcipher/sqlcipher-android/tree/3645fc3dd799365fffa611a16132887f479a0631)
 pins the [4.22.0 core commit](https://github.com/sqlcipher/sqlcipher/blob/9c847bda1c2a24f1fdec634399529253163766fc/VERSION)
 (SQLite 3.55.0). All four JNI libraries contain both version strings. The AAR
-requires compileSdk 36. SQLCipher brings AndroidX SQLite 2.7.0 at runtime;
-the direct compile selection remains unchanged. This identifies the published
+requires compileSdk 36. The combined release candidate explicitly selects AndroidX
+SQLite 2.7.0 at compile time and at runtime. This identifies the published
 files, not a reproducible source-to-binary build or an advisory clearance.
 
 Require fresh Android results for the 4.15.0 writer and 4.22.0 reader using the
