@@ -27,6 +27,7 @@ class DocumentParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.ids: list[str] = []
         self.hrefs: list[str] = []
+        self.navigation: list[tuple[str, str, set[str]]] = []
         self.asset_urls: list[str] = []
         self.canonicals: list[str] = []
         self.stylesheets: list[str] = []
@@ -51,6 +52,9 @@ class DocumentParser(HTMLParser):
             self.script_count += 1
         if tag == "a" and "skip-link" in classes and values.get("href") == "#main":
             self.skip_link_count += 1
+        if tag in {"a", "form"}:
+            url = values.get("href" if tag == "a" else "action", "")
+            self.navigation.append((url, values.get("target", ""), set(values.get("rel", "").split())))
         if "href" in values:
             self.hrefs.append(values["href"])
         if "src" in values:
@@ -248,6 +252,18 @@ class PublishedSiteTests(unittest.TestCase):
                 footers.add(footer[0])
         self.assertEqual(1, len(headers), "rendered headers differ between pages")
         self.assertEqual(1, len(footers), "rendered footers differ between pages")
+
+    def test_only_external_web_navigation_opens_a_new_tab(self) -> None:
+        site = urlsplit(self.config["base_url"]).hostname
+        for output, parser in self.parsers.items():
+            for url, target, rel in parser.navigation:
+                with self.subTest(output=output, url=url):
+                    dest = urlsplit(url)
+                    if dest.scheme in ("", "http", "https") and dest.hostname not in (None, site, f"www.{site}"):
+                        self.assertEqual("_blank", target)
+                        self.assertTrue({"noopener", "noreferrer"} <= rel)
+                    else:
+                        self.assertIn(target, ("", "_self"))
 
     def test_internal_links_assets_and_fragments_exist(self) -> None:
         public = WEBSITE_ROOT / "public"
