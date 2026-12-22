@@ -1,0 +1,21 @@
+    <div class="shell donation-layout">
+      <div>
+        <p class="eyebrow">Bitcoin donations</p>
+        <h1>Support Clench Wallet</h1>
+        <p class="lead">If Clench has been useful to you, a one-time Bitcoin donation helps support its development. Clench is free to use. Donations are optional.</p>
+      </div>
+
+      <form class="donation-form" action="https://btcps.p1a.net/api/v1/invoices" method="post">
+        <input type="hidden" name="storeId" value="7vMTFcAtXGuSzLHtV1YsoQva3Sc8j1U28DK1fLdrdUsR">
+        <input type="hidden" name="currency" value="SATS">
+        <input type="hidden" name="checkoutDesc" value="Clench Wallet donation">
+        <label for="donation-amount">Donation amount</label>
+        <div class="donation-amount">
+          <input id="donation-amount" name="price" type="number" inputmode="numeric" min="1" step="1" value="5000" required aria-describedby="donation-unit">
+          <span id="donation-unit">sats</span>
+        </div>
+        <p>Pay with Lightning or on-chain Bitcoin. For small amounts, Lightning usually costs less.</p>
+        <button type="submit">Continue to BTCPay <span aria-hidden="true">↗</span></button>
+        <p>Checkout opens at <strong>btcps.p1a.net</strong>. Check the amount and network in your wallet before you pay. Never share your recovery phrase.</p>
+      </form>
+    </div>

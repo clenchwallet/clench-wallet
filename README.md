@@ -4,6 +4,8 @@ A Bitcoin-only, non-custodial on-chain wallet for Android. Built with [BDK](http
 
 The static source for [clench.net](https://clench.net/) is in [`website/`](website/).
 
+[Donate Bitcoin to support Clench Wallet development](https://clench.net/donate.html)
+
 ## Features
 
 ### Core
@@ -173,5 +175,4 @@ MIT License. See [LICENSE](LICENSE) for details.
 
 ## Donate
 
-If you find Clench useful, consider donating:
-- Bitcoin: (address TBD)
+[Donate with Lightning or on-chain Bitcoin](https://clench.net/donate.html). Clench is free to use, and donations are optional.
